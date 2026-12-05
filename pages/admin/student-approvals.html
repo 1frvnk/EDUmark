@@ -1,121 +1,81 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Student Approvals | EduMark</title>
-  <link rel="stylesheet" href="../../css/style.css">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Student Approvals | EduMark</title>
+<link href="../../css/style.css" rel="stylesheet"/>
 </head>
-
 <body>
-
 <div class="layout">
-
-  <aside class="sidebar">
-    <div class="sidebar-logo">EduMark</div>
-    <div class="sidebar-role">Administrator</div>
-
-    <nav>
-      <a href="dashboard.html" class="nav-link">Dashboard</a>
-      <a href="students.html" class="nav-link">Students</a>
-      <a href="teachers.html" class="nav-link">Teachers</a>
-      <a href="student-approvals.html" class="nav-link active">Student Approvals</a>
-      <a href="student-records.html" class="nav-link">Student Records</a>
-      <a href="programmes.html" class="nav-link">Programmes</a>
-      <a href="levels.html" class="nav-link">Levels</a>
-      <a href="academic-years.html" class="nav-link">Academic Years</a>
-      <a href="courses.html" class="nav-link">Courses</a>
-      <a href="course-offerings.html" class="nav-link">Course Offerings</a>
-      <a href="course-assignments.html" class="nav-link">Course Assignments</a>
-      <a href="reports.html" class="nav-link">Reports</a>
-    </nav>
-
-    <button class="btn btn-danger" id="logoutBtn">Logout</button>
-  </aside>
-
-  <main class="main">
-
-    <header class="topbar">
-      <h2>Student Approvals</h2>
-    </header>
-
-    <section class="content">
-
-      <div class="card">
-
-        <h3>Student Applications</h3>
-        <p>Review existing student accounts and new registration applications.</p>
-
-        <div style="display:flex; gap:12px; flex-wrap:wrap; margin:20px 0;">
-
-          <input
-            type="text"
-            id="searchInput"
-            class="form-control"
-            placeholder="Search name, email or Student ID..."
-            style="flex:1; min-width:200px;"
-          >
-
-          <select id="sourceFilter" class="form-control" style="max-width:210px;">
-            <option value="all">All Registration Types</option>
-            <option value="legacy">Existing Accounts</option>
-            <option value="new">New Applications</option>
-          </select>
-
-          <select id="statusFilter" class="form-control" style="max-width:200px;">
-            <option value="all">All Statuses</option>
-            <option value="pending">Pending</option>
-            <option value="approved">Approved</option>
-            <option value="rejected">Rejected</option>
-            <option value="suspended">Suspended</option>
-          </select>
-
-          <button class="btn btn-outline" id="refreshBtn">
+<aside class="sidebar">
+<div class="sidebar-logo">EduMark</div>
+<div class="sidebar-role">Administrator</div>
+<nav class="admin-nav">
+<a class="nav-link " href="dashboard.html"><span class="nav-icon">🏠</span> Dashboard</a>
+<details class="nav-group" open><summary>👥 People</summary><a class="nav-link " href="students.html"><span class="nav-icon">🎓</span> Students</a><a class="nav-link " href="student-records.html"><span class="nav-icon">🪪</span> Official Student Records</a><a class="nav-link active" href="student-approvals.html"><span class="nav-icon">✅</span> Student Approvals</a><a class="nav-link " href="teachers.html"><span class="nav-icon">👩‍🏫</span> Teachers</a></details>
+<details class="nav-group" ><summary>🎓 Academic Setup</summary><a class="nav-link " href="programmes.html"><span class="nav-icon">🏫</span> Programmes</a><a class="nav-link " href="levels.html"><span class="nav-icon">📊</span> Levels</a><a class="nav-link " href="academic-years.html"><span class="nav-icon">📅</span> Academic Years & Semesters</a><a class="nav-link " href="courses.html"><span class="nav-icon">📖</span> Course Catalogue</a><a class="nav-link " href="course-offerings.html"><span class="nav-icon">📚</span> Course Offerings</a><a class="nav-link " href="course-assignments.html"><span class="nav-icon">🧑‍🏫</span> Lecturer Assignments</a></details>
+<a class="nav-link " href="reports.html"><span class="nav-icon">📈</span> Reports</a>
+</nav>
+<button class="btn btn-danger" id="logoutBtn">Logout</button>
+</aside>
+<main class="main">
+<header class="topbar">
+<h2>Student Approvals</h2>
+</header>
+<section class="content">
+<div class="card">
+<h3>Student Applications</h3>
+<p>Review existing student accounts and new registration applications.</p>
+<div style="display:flex; gap:12px; flex-wrap:wrap; margin:20px 0;">
+<input class="form-control" id="searchInput" placeholder="Search name, email or Student ID..." style="flex:1; min-width:200px;" type="text"/>
+<select class="form-control" id="sourceFilter" style="max-width:210px;">
+<option value="all">All Registration Types</option>
+<option value="legacy">Existing Accounts</option>
+<option value="new">New Applications</option>
+</select>
+<select class="form-control" id="statusFilter" style="max-width:200px;">
+<option value="all">All Statuses</option>
+<option value="pending">Pending</option>
+<option value="approved">Approved</option>
+<option value="rejected">Rejected</option>
+<option value="suspended">Suspended</option>
+</select>
+<button class="btn btn-outline" id="refreshBtn">
             Refresh
           </button>
-
-        </div>
-
-        <div id="messageBox"></div>
-
-        <div class="table-wrap">
-
-          <table style="width:100%; border-collapse:collapse;">
-
-            <thead>
-              <tr>
-                <th>Student ID</th>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Programme</th>
-                <th>Level</th>
-                <th>Type</th>
-                <th>Status</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-
-            <tbody id="studentsTable">
-              <tr>
-                <td colspan="8">Loading applications...</td>
-              </tr>
-            </tbody>
-
-          </table>
-
-        </div>
-
-      </div>
-
-    </section>
-
-  </main>
-
 </div>
-
+<div id="messageBox"></div>
+<div class="table-wrap">
+<table style="width:100%; border-collapse:collapse;">
+<thead>
+<tr>
+<th>Student ID</th>
+<th>Name</th>
+<th>Email</th>
+<th>Programme</th>
+<th>Level</th>
+<th>Type</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="studentsTable">
+<tr>
+<td colspan="8">Loading applications...</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+</main>
+</div>
 <script type="module">
 
 import { auth, db } from "../../js/firebase-config.js";
+import { syncStudentCourseEnrollments } from "../../js/student-enrollment.js";
 
 import {
   collection,
@@ -296,7 +256,10 @@ async function loadStudents() {
 
     /* NEW REGISTRATION APPLICATIONS */
 
-    const newApplications = applicationsSnapshot.docs.map(item => {
+    const existingUserIds = new Set(usersSnapshot.docs.map(item => item.id));
+    const newApplications = applicationsSnapshot.docs
+      .filter(item => !existingUserIds.has(item.data().uid))
+      .map(item => {
 
       const data = item.data();
 
@@ -527,6 +490,15 @@ function renderStudents() {
         actions = `
 
           <button
+            class="btn btn-primary"
+            data-action="sync-enrolment"
+            data-id="${escapeHTML(student.id)}">
+
+            Sync Courses / Classes
+
+          </button>
+
+          <button
             class="btn btn-danger"
             data-action="suspend"
             data-id="${escapeHTML(student.id)}">
@@ -635,6 +607,8 @@ async function approveNewApplication(studentId) {
     studentId
   );
 
+  let applicationUidForSync = null;
+
   try {
 
     await runTransaction(db, async transaction => {
@@ -661,6 +635,7 @@ async function approveNewApplication(studentId) {
 
 
       const uid = application.uid;
+      applicationUidForSync = uid;
 
       if (!uid) {
 
@@ -803,9 +778,10 @@ async function approveNewApplication(studentId) {
 
         institutionId: "default",
 
-        accountStatus: "pending",
+        accountStatus: "approved",
 
-        createdAt: serverTimestamp()
+        createdAt: serverTimestamp(),
+        approvedAt: serverTimestamp()
 
       });
 
@@ -836,10 +812,19 @@ async function approveNewApplication(studentId) {
     });
 
 
-    showMessage(
-      `Student ${studentId} verified. Profile created successfully. The account is now awaiting final approval.`
-    );
+    let enrolmentMessage = "";
+    try {
+      const result = await syncStudentCourseEnrollments(db, applicationUidForSync);
+      enrolmentMessage = ` ${result.enrollmentCount} course offering(s) and ${result.classCount} class(es) synchronised.`;
+      if (result.unassignedOfferingCount) {
+        enrolmentMessage += ` ${result.unassignedOfferingCount} offering(s) have no active lecturer assignment; assign lecturers under Admin → Lecturer Assignments.`;
+      }
+    } catch (syncError) {
+      console.error("Automatic course enrolment after approval failed:", syncError);
+      enrolmentMessage = ` Account approved, but course synchronisation needs attention: ${syncError.message}`;
+    }
 
+    showMessage(`Student ${studentId} verified and approved.${enrolmentMessage}`);
     await loadStudents();
 
   } catch (error) {
@@ -953,15 +938,25 @@ async function updateStudentStatus(uid, status) {
   try {
 
     await updateDoc(doc(db, "users", uid), {
-
       accountStatus: newStatus,
-
       updatedAt: serverTimestamp()
-
     });
 
+    let enrollmentNote = "";
+    if (newStatus === "approved") {
+      try {
+        const result = await syncStudentCourseEnrollments(db, uid);
+        enrollmentNote = ` ${result.enrollmentCount} course offering(s) and ${result.classCount} class(es) synchronised.`;
+        if (result.unassignedOfferingCount) {
+          enrollmentNote += ` ${result.unassignedOfferingCount} offering(s) have no active lecturer assignment; assign lecturers under Admin → Lecturer Assignments.`;
+        }
+      } catch (syncError) {
+        console.error("Automatic course enrolment failed:", syncError);
+        enrollmentNote = ` Account approved, but course assignment needs attention: ${syncError.message}`;
+      }
+    }
 
-    showMessage(`Student account successfully ${newStatus}.`);
+    showMessage(`Student account successfully ${newStatus}.${enrollmentNote}`);
 
     await loadStudents();
 
@@ -973,6 +968,36 @@ async function updateStudentStatus(uid, status) {
 
   }
 
+}
+
+
+/* ================================
+   RETRY COURSE / CLASS SYNC
+================================ */
+
+async function syncApprovedStudent(uid) {
+  const button = studentsTable.querySelector(`button[data-action="sync-enrolment"][data-id="${CSS.escape(uid)}"]`);
+  if (button) {
+    button.disabled = true;
+    button.textContent = "Synchronising...";
+  }
+
+  try {
+    const result = await syncStudentCourseEnrollments(db, uid);
+    let note = `${result.enrollmentCount} course offering(s) enrolled; ${result.classCount} class(es) linked.`;
+    if (result.unassignedOfferingCount) {
+      note += ` ${result.unassignedOfferingCount} course(s) have no active lecturer assignment: ${(result.unassignedCourses || []).join(", ")}. Open Admin → Lecturer Assignments, assign lecturers, then sync again.`;
+    }
+    showMessage(note, result.unassignedOfferingCount ? "error" : "success");
+    await loadStudents();
+  } catch (error) {
+    console.error("Manual student enrolment sync failed:", error);
+    showMessage(error.message, "error");
+    if (button) {
+      button.disabled = false;
+      button.textContent = "Sync Courses / Classes";
+    }
+  }
 }
 
 
@@ -999,6 +1024,10 @@ studentsTable.addEventListener("click", event => {
   } else if (action === "reject-new") {
 
     rejectNewApplication(id);
+
+  } else if (action === "sync-enrolment") {
+
+    syncApprovedStudent(id);
 
   } else if (
     ["approve", "reject", "suspend", "restore"].includes(action)
@@ -1029,6 +1058,5 @@ document
 loadStudents();
 
 </script>
-
 </body>
 </html>

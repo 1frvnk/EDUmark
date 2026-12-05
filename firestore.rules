@@ -1,81 +1,154 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    // ── Helper functions ────────────────────────────────────────
-    function isLoggedIn() {
-      return request.auth != null;
+    function signedIn() { return request.auth != null; }
+    function userPath(uid) { return /databases/$(database)/documents/users/$(uid); }
+    function hasUserProfile() { return signedIn() && exists(userPath(request.auth.uid)); }
+    function profile() { return get(userPath(request.auth.uid)).data; }
+    function isAdmin() { return hasUserProfile() && profile().role == 'admin'; }
+    function isTeacher() { return hasUserProfile() && profile().role == 'teacher'; }
+    function isStudent() { return hasUserProfile() && profile().role == 'student' && profile().get('accountStatus', 'approved') == 'approved'; }
+    function studentHasClass(classId) {
+      return isStudent()
+        && profile().get('classIds', []) is list
+        && classId in profile().get('classIds', []);
     }
-    function userDoc() {
-      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    function ownsClass(classId) {
+      return isTeacher()
+        && exists(/databases/$(database)/documents/classes/$(classId))
+        && get(/databases/$(database)/documents/classes/$(classId)).data.teacherId == request.auth.uid;
     }
-    function isAdmin() {
-      return isLoggedIn() && userDoc().role == 'admin';
-    }
-    function isTeacher() {
-      return isLoggedIn() && userDoc().role == 'teacher';
-    }
-    function isStudent() {
-      return isLoggedIn() && userDoc().role == 'student';
-    }
-    function isOwner(uid) {
-      return isLoggedIn() && request.auth.uid == uid;
-    }
-    // Looks up the session a check-in claims to belong to, so we can
-    // verify it's real and currently active before allowing a write.
-    // If the session doesn't exist, this get() fails closed (denies
-    // the write) rather than throwing an unhandled error.
-    function sessionDoc(sessionId) {
-      return get(/databases/$(database)/documents/sessions/$(sessionId)).data;
+    function ownsSession(sessionId) {
+      return isTeacher()
+        && exists(/databases/$(database)/documents/sessions/$(sessionId))
+        && get(/databases/$(database)/documents/sessions/$(sessionId)).data.teacherId == request.auth.uid;
     }
 
-    // ── /users ───────────────────────────────────────────────────
+    // Profiles: users see themselves; admins manage all; students may see lecturer display profiles.
+    // Teacher attendance views use the name/student number stored on the attendance record,
+    // so lecturers do not need unrestricted access to private student account documents.
     match /users/{userId} {
-      // Users can read their own doc; admin reads all
-      allow read:   if isOwner(userId) || isAdmin();
-      // Only admin creates/updates/deletes user docs
+      allow read: if signedIn() && (
+        request.auth.uid == userId || isAdmin() ||
+        (isStudent() && resource.data.role == 'teacher')
+      );
       allow create, update, delete: if isAdmin();
     }
 
-    // ── /classes ─────────────────────────────────────────────────
+    // Registration catalogues are readable before authentication; only admins may change them.
+    match /programmes/{id} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+    match /levels/{id} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+    match /courses/{id} {
+      allow read: if signedIn();
+      allow create, update, delete: if isAdmin();
+    }
+    match /academicYears/{id} {
+      allow read: if signedIn();
+      allow create, update, delete: if isAdmin();
+    }
+    match /semesters/{id} {
+      allow read: if signedIn();
+      allow create, update, delete: if isAdmin();
+    }
+    match /courseOfferings/{id} {
+      allow read: if signedIn();
+      allow create, update, delete: if isAdmin();
+    }
+    match /courseAssignments/{id} {
+      allow read: if isAdmin() || (isTeacher() && resource.data.teacherId == request.auth.uid);
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Official student records are private and administrator-managed.
+    match /studentRecords/{studentId} {
+      allow read, create, update, delete: if isAdmin();
+    }
+
+    // A signed-in student may create only their own pending application, once per Student ID.
+    match /registrationApplications/{studentId} {
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.studentId == studentId
+        && request.resource.data.status == 'pending'
+        && request.resource.data.institutionId == 'default'
+        && request.resource.data.fullName is string
+        && request.resource.data.email is string
+        && request.resource.data.programmeId is string
+        && request.resource.data.levelId is string
+        && request.resource.data.keys().hasOnly([
+          'uid', 'studentId', 'fullName', 'email', 'programmeId', 'levelId',
+          'institutionId', 'status', 'createdAt'
+        ]);
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
+
+    // Students can read only their own classes; teachers only their assigned classes.
     match /classes/{classId} {
-      allow read:   if isLoggedIn();
+      allow read: if isAdmin()
+        || (isTeacher() && resource.data.teacherId == request.auth.uid)
+        || (isStudent() && (
+          (resource.data.get('studentIds', []) is list
+            && request.auth.uid in resource.data.get('studentIds', []))
+          || studentHasClass(classId)
+        ));
       allow create, update, delete: if isAdmin();
     }
 
-    // ── /sessions ────────────────────────────────────────────────
-    match /sessions/{sessionId} {
-      allow read:   if isLoggedIn();
-      // Teacher creates sessions for their own classes
-      allow create: if isTeacher();
-      // Admin or the teacher who owns the session can update/delete
-      allow update, delete: if isAdmin()
-                            || (isTeacher() && resource.data.teacherId == request.auth.uid);
+    match /studentEnrollments/{enrollmentId} {
+      allow read: if isAdmin() || (isStudent() && resource.data.studentUid == request.auth.uid);
+      allow create, update, delete: if isAdmin();
     }
 
-    // ── /attendance ──────────────────────────────────────────────
-    // Document ID convention: "{sessionId}_{studentId}" (enforced
-    // below). This makes a check-in naturally idempotent — a repeat
-    // scan for the same session/student lands on an *existing* doc,
-    // which falls under "allow update: if false" and is rejected,
-    // instead of silently creating a duplicate attendance record.
-    match /attendance/{recordId} {
-      // Student can only create their OWN attendance record, and only if:
-      //  - the recordId matches the sessionId_studentId convention
-      //    (prevents writing under a mismatched/spoofed path)
-      //  - the referenced session actually exists and is still active
-      //  - the session's class is one the student is actually enrolled in
-      allow create: if isStudent()
-                    && request.resource.data.studentId == request.auth.uid
-                    && recordId == (request.resource.data.sessionId + '_' + request.auth.uid)
-                    && sessionDoc(request.resource.data.sessionId).status == 'active'
-                    && sessionDoc(request.resource.data.sessionId).classId in userDoc().classIds;
-      // No one can update or delete attendance once written
-      allow update, delete: if false;
-      // Teachers and admins can read; students read only their own
+    // Teachers can manage their own sessions; students can read sessions only for enrolled classes.
+    match /sessions/{sessionId} {
       allow read: if isAdmin()
-                  || isTeacher()
-                  || (isStudent() && resource.data.studentId == request.auth.uid);
+        || (isTeacher() && resource.data.teacherId == request.auth.uid)
+        || (isStudent() && studentHasClass(resource.data.classId));
+      allow create: if isAdmin() || (isTeacher()
+        && request.resource.data.teacherId == request.auth.uid
+        && request.resource.data.classId is string
+        && request.resource.data.status == 'active'
+        && request.resource.data.date == request.time
+        && ownsClass(request.resource.data.classId));
+      allow update: if isAdmin() || (isTeacher()
+        && resource.data.teacherId == request.auth.uid
+        && request.resource.data.teacherId == resource.data.teacherId
+        && request.resource.data.classId == resource.data.classId
+        && request.resource.data.status == 'closed'
+        && request.resource.data.closedAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'closedAt']));
+      allow delete: if isAdmin();
+    }
+
+    // One immutable attendance record per student/session. Server timestamp is enforced.
+    match /attendance/{recordId} {
+      allow create: if isStudent()
+        && request.resource.data.studentId == request.auth.uid
+        && recordId == request.resource.data.sessionId + '_' + request.auth.uid
+        && request.resource.data.classId is string
+        && request.resource.data.studentName is string
+        && request.resource.data.studentNumber is string
+        && request.resource.data.studentName == profile().name
+        && request.resource.data.studentNumber == profile().studentId
+        && request.resource.data.checkedInAt == request.time
+        && request.resource.data.keys().hasOnly([
+          'studentId', 'studentName', 'studentNumber', 'sessionId', 'classId', 'checkedInAt'
+        ])
+        && exists(/databases/$(database)/documents/sessions/$(request.resource.data.sessionId))
+        && get(/databases/$(database)/documents/sessions/$(request.resource.data.sessionId)).data.status == 'active'
+        && get(/databases/$(database)/documents/sessions/$(request.resource.data.sessionId)).data.classId == request.resource.data.classId
+        && studentHasClass(request.resource.data.classId);
+      allow read: if isAdmin()
+        || (isStudent() && resource.data.studentId == request.auth.uid)
+        || (isTeacher() && ownsSession(resource.data.sessionId));
+      allow update, delete: if false;
     }
   }
 }

@@ -86,6 +86,20 @@
       </div>
 
       <div class="form-group">
+        <label for="programmeId">Programme</label>
+        <select id="programmeId" class="form-control" required>
+          <option value="">Loading programmes...</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="levelId">Level</label>
+        <select id="levelId" class="form-control" required>
+          <option value="">Loading levels...</option>
+        </select>
+      </div>
+
+      <div class="form-group">
         <label for="fullName">Full Name</label>
 
         <input
@@ -164,13 +178,18 @@
 
     import {
       createUserWithEmailAndPassword,
-      signOut
+      signOut,
+      deleteUser
     } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
     import {
       doc,
       setDoc,
-      serverTimestamp
+      serverTimestamp,
+      collection,
+      getDocs,
+      query,
+      where
     } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 
@@ -180,6 +199,8 @@
 
     const studentIdInput = document.getElementById("studentId");
     const fullNameInput = document.getElementById("fullName");
+    const programmeSelect = document.getElementById("programmeId");
+    const levelSelect = document.getElementById("levelId");
     const emailInput = document.getElementById("email");
 
     const passwordInput = document.getElementById("password");
@@ -190,6 +211,7 @@
     const messageBox = document.getElementById("message");
 
     let submitting = false;
+    let registrationLevels = [];
 
 
     // DISPLAY MESSAGES
@@ -225,6 +247,64 @@
     }
 
 
+    // LOAD PROGRAMMES AND LEVELS FOR STUDENT SELECTION
+    async function loadRegistrationOptions() {
+      try {
+        const [programmeSnapshot, levelSnapshot] = await Promise.all([
+          getDocs(query(collection(db, "programmes"), where("institutionId", "==", institutionId))),
+          getDocs(query(collection(db, "levels"), where("institutionId", "==", institutionId)))
+        ]);
+
+        const programmes = programmeSnapshot.docs
+          .map(item => ({ id: item.id, ...item.data() }))
+          .filter(item => (item.status || "active") === "active")
+          .sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+        registrationLevels = levelSnapshot.docs
+          .map(item => ({ id: item.id, ...item.data() }))
+          .filter(item => (item.status || "active") === "active")
+          .sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+
+        programmeSelect.innerHTML = '<option value="">Select your programme</option>';
+        levelSelect.innerHTML = '<option value="">Select your level</option>';
+
+        programmes.forEach(item => {
+          const option = document.createElement("option");
+          option.value = item.id;
+          option.textContent = item.code ? `${item.name} (${item.code})` : item.name;
+          programmeSelect.appendChild(option);
+        });
+        renderRegistrationLevels();
+
+        if (!programmes.length || !registrationLevels.length) {
+          showMessage("Programme or level options are not configured yet. Please contact the administrator.", "error");
+          registerBtn.disabled = true;
+        }
+      } catch (error) {
+        console.error("Registration catalogue error:", error);
+        programmeSelect.innerHTML = '<option value="">Unable to load programmes</option>';
+        levelSelect.innerHTML = '<option value="">Unable to load levels</option>';
+        showMessage("Unable to load programme and level options. Please refresh or contact the administrator.", "error");
+        registerBtn.disabled = true;
+      }
+    }
+
+    function renderRegistrationLevels() {
+      const programmeId = programmeSelect.value;
+      const matchingLevels = registrationLevels.filter(level =>
+        !programmeId || level.programmeId === programmeId
+      );
+      levelSelect.innerHTML = '<option value="">Select your level</option>';
+      matchingLevels.forEach(item => {
+        const option = document.createElement("option");
+        option.value = item.id;
+        option.textContent = item.name || item.code || item.id;
+        levelSelect.appendChild(option);
+      });
+    }
+
+    programmeSelect.addEventListener("change", renderRegistrationLevels);
+    loadRegistrationOptions();
+
     // REGISTER STUDENT
 
     registerForm.addEventListener("submit", async (event) => {
@@ -237,6 +317,8 @@
       const studentId = studentIdInput.value.trim();
 
       const fullName = fullNameInput.value.trim();
+      const programmeId = programmeSelect.value;
+      const levelId = levelSelect.value;
 
       const email = emailInput.value.trim().toLowerCase();
 
@@ -248,6 +330,8 @@
       if (
         !studentId ||
         !fullName ||
+        !programmeId ||
+        !levelId ||
         !email ||
         !password ||
         !confirmPassword
@@ -295,7 +379,8 @@
 
 
       let accountCreated = false;
-
+      let applicationSubmitted = false;
+      let createdAuthUser = null;
 
       try {
 
@@ -308,7 +393,7 @@
         );
 
         const user = credential.user;
-
+        createdAuthUser = user;
         accountCreated = true;
 
 
@@ -329,6 +414,10 @@
 
           fullName: fullName,
 
+          programmeId: programmeId,
+
+          levelId: levelId,
+
           email: email,
 
           institutionId: institutionId,
@@ -338,7 +427,7 @@
           createdAt: serverTimestamp()
 
         });
-
+        applicationSubmitted = true;
 
         // SIGN OUT UNTIL ADMIN APPROVAL
 
@@ -362,6 +451,17 @@
 
         console.error("Registration error:", error);
 
+        // If Auth creation succeeded but Firestore rejected the application,
+        // remove the just-created Auth account to avoid an unusable orphan login.
+        let cleanupSucceeded = false;
+        if (accountCreated && !applicationSubmitted && createdAuthUser && auth.currentUser?.uid === createdAuthUser.uid) {
+          try {
+            await deleteUser(createdAuthUser);
+            cleanupSucceeded = true;
+          } catch (cleanupError) {
+            console.error("Unable to remove incomplete registration account:", cleanupError);
+          }
+        }
 
         let errorMessage =
           "Registration failed. Please try again.";
@@ -387,10 +487,20 @@
           errorMessage =
             "Your account was created, but Firestore denied the registration application. Check your Firestore rules and official student record.";
 
-        } else if (accountCreated) {
+        } else if (accountCreated && applicationSubmitted) {
 
           errorMessage =
-            "Your Firebase account was created, but the registration application could not be completed. Do not register again with this email. Check the error and recover this account.";
+            "Your registration application was saved, but the session could not be closed automatically. Do not register again; contact the administrator if you cannot return to the login page.";
+
+        } else if (accountCreated && cleanupSucceeded) {
+
+          errorMessage =
+            "Registration could not be submitted. The incomplete account was safely removed; check your Student ID and try again or contact the administrator.";
+
+        } else if (accountCreated && !cleanupSucceeded) {
+
+          errorMessage =
+            "Your account was created but the application could not be saved, and automatic cleanup failed. Contact the administrator before trying again.";
 
         } else {
 

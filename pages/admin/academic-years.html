@@ -1,185 +1,136 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>EduMark | Academic Years</title>
-  <link rel="stylesheet" href="../../css/style.css">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>EduMark | Academic Years</title>
+<link href="../../css/style.css" rel="stylesheet"/>
 </head>
-
 <body>
 <div class="layout">
-
-  <aside class="sidebar">
-    <div class="sidebar-logo">EduMark</div>
-    <div class="sidebar-role">Administrator</div>
-
-    <nav>
-      <a href="dashboard.html" class="nav-link">Dashboard</a>
-      <a href="students.html" class="nav-link">Students</a>
-      <a href="teachers.html" class="nav-link">Teachers</a>
-      <a href="programmes.html" class="nav-link">Programmes</a>
-      <a href="levels.html" class="nav-link">Levels</a>
-      <a href="academic-years.html" class="nav-link active">Academic Years</a>
-      <a href="classes.html" class="nav-link">Legacy Classes</a>
-      <a href="reports.html" class="nav-link">Reports</a>
-    </nav>
-
-    <button class="btn btn-outline" id="logoutBtn">Logout</button>
-  </aside>
-
-  <main class="main">
-
-    <header class="topbar">
-      <h2>Academic Year & Semester Management</h2>
-      <span id="adminName">Administrator</span>
-    </header>
-
-    <section class="content">
-
-      <div class="card">
-        <h3>Academic Years</h3>
-        <p>Create and manage academic years for your institution.</p>
-        <button class="btn btn-primary" id="addYearBtn">+ Add Academic Year</button>
-      </div>
-
-      <div class="card">
-        <h3>Academic Year Records</h3>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Academic Year</th>
-                <th>Status</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="yearsTable">
-              <tr><td colspan="3">Loading academic years...</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card">
-        <h3>Semester Management</h3>
-        <p>Create semesters under an academic year.</p>
-
-        <button class="btn btn-primary" id="addSemesterBtn">+ Add Semester</button>
-
-        <div style="margin-top:20px; max-width:300px;">
-          <select id="yearFilter" class="form-control">
-            <option value="">All Academic Years</option>
-          </select>
-        </div>
-
-        <div class="table-wrap" style="margin-top:20px;">
-          <table>
-            <thead>
-              <tr>
-                <th>Academic Year</th>
-                <th>Semester</th>
-                <th>Status</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="semestersTable">
-              <tr><td colspan="4">Loading semesters...</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-    </section>
-  </main>
+<aside class="sidebar">
+<div class="sidebar-logo">EduMark</div>
+<div class="sidebar-role">Administrator</div>
+<nav class="admin-nav">
+<a class="nav-link " href="dashboard.html"><span class="nav-icon">🏠</span> Dashboard</a>
+<details class="nav-group" ><summary>👥 People</summary><a class="nav-link " href="students.html"><span class="nav-icon">🎓</span> Students</a><a class="nav-link " href="student-records.html"><span class="nav-icon">🪪</span> Official Student Records</a><a class="nav-link " href="student-approvals.html"><span class="nav-icon">✅</span> Student Approvals</a><a class="nav-link " href="teachers.html"><span class="nav-icon">👩‍🏫</span> Teachers</a></details>
+<details class="nav-group" open><summary>🎓 Academic Setup</summary><a class="nav-link " href="programmes.html"><span class="nav-icon">🏫</span> Programmes</a><a class="nav-link " href="levels.html"><span class="nav-icon">📊</span> Levels</a><a class="nav-link active" href="academic-years.html"><span class="nav-icon">📅</span> Academic Years & Semesters</a><a class="nav-link " href="courses.html"><span class="nav-icon">📖</span> Course Catalogue</a><a class="nav-link " href="course-offerings.html"><span class="nav-icon">📚</span> Course Offerings</a><a class="nav-link " href="course-assignments.html"><span class="nav-icon">🧑‍🏫</span> Lecturer Assignments</a></details>
+<a class="nav-link " href="reports.html"><span class="nav-icon">📈</span> Reports</a>
+</nav>
+<button class="btn btn-outline" id="logoutBtn">Logout</button>
+</aside>
+<main class="main">
+<header class="topbar">
+<h2>Academic Year &amp; Semester Management</h2>
+<span id="adminName">Administrator</span>
+</header>
+<section class="content">
+<div class="card">
+<h3>Academic Years</h3>
+<p>Create and manage academic years for your institution.</p>
+<button class="btn btn-primary" id="addYearBtn">+ Add Academic Year</button>
 </div>
-
-
+<div class="card">
+<h3>Academic Year Records</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Academic Year</th>
+<th>Status</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody id="yearsTable">
+<tr><td colspan="3">Loading academic years...</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="card">
+<h3>Semester Management</h3>
+<p>Create semesters under an academic year.</p>
+<button class="btn btn-primary" id="addSemesterBtn">+ Add Semester</button>
+<div style="margin-top:20px; max-width:300px;">
+<select class="form-control" id="yearFilter">
+<option value="">All Academic Years</option>
+</select>
+</div>
+<div class="table-wrap" style="margin-top:20px;">
+<table>
+<thead>
+<tr>
+<th>Academic Year</th>
+<th>Semester</th>
+<th>Status</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody id="semestersTable">
+<tr><td colspan="4">Loading semesters...</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+</main>
+</div>
 <!-- ACADEMIC YEAR MODAL -->
-
 <div class="modal-overlay hidden" id="yearModal">
-  <div class="modal">
-
-    <div class="modal-header">
-      <h3 id="yearModalTitle">Add Academic Year</h3>
-      <button class="modal-close" id="closeYearModal">&times;</button>
-    </div>
-
-    <form id="yearForm">
-
-      <div class="form-group">
-        <label>Academic Year</label>
-        <input
-          type="text"
-          id="yearName"
-          class="form-control"
-          placeholder="Example: 2026/2027"
-          pattern="[0-9]{4}/[0-9]{4}"
-          title="Enter the year in the format 2026/2027"
-          required
-        >
-      </div>
-
-      <div id="yearMessage" class="alert hidden"></div>
-
-      <button type="submit" class="btn btn-primary" id="saveYearBtn">
+<div class="modal">
+<div class="modal-header">
+<h3 id="yearModalTitle">Add Academic Year</h3>
+<button class="modal-close" id="closeYearModal">×</button>
+</div>
+<form id="yearForm">
+<div class="form-group">
+<label>Academic Year</label>
+<input class="form-control" id="yearName" pattern="[0-9]{4}/[0-9]{4}" placeholder="Example: 2026/2027" required="" title="Enter the year in the format 2026/2027" type="text"/>
+</div>
+<div class="alert hidden" id="yearMessage"></div>
+<button class="btn btn-primary" id="saveYearBtn" type="submit">
         Save Academic Year
       </button>
-
-      <button type="button" class="btn btn-outline" id="cancelYearBtn">
+<button class="btn btn-outline" id="cancelYearBtn" type="button">
         Cancel
       </button>
-
-    </form>
-  </div>
+</form>
 </div>
-
-
+</div>
 <!-- SEMESTER MODAL -->
-
 <div class="modal-overlay hidden" id="semesterModal">
-  <div class="modal">
-
-    <div class="modal-header">
-      <h3 id="semesterModalTitle">Add Semester</h3>
-      <button class="modal-close" id="closeSemesterModal">&times;</button>
-    </div>
-
-    <form id="semesterForm">
-
-      <div class="form-group">
-        <label>Academic Year</label>
-        <select id="semesterYearId" class="form-control" required>
-          <option value="">Select Academic Year</option>
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label>Semester</label>
-        <select id="semesterName" class="form-control" required>
-          <option value="">Select Semester</option>
-          <option value="First Semester">First Semester</option>
-          <option value="Second Semester">Second Semester</option>
-          <option value="Third Semester">Third Semester</option>
-        </select>
-      </div>
-
-      <div id="semesterMessage" class="alert hidden"></div>
-
-      <button type="submit" class="btn btn-primary" id="saveSemesterBtn">
+<div class="modal">
+<div class="modal-header">
+<h3 id="semesterModalTitle">Add Semester</h3>
+<button class="modal-close" id="closeSemesterModal">×</button>
+</div>
+<form id="semesterForm">
+<div class="form-group">
+<label>Academic Year</label>
+<select class="form-control" id="semesterYearId" required="">
+<option value="">Select Academic Year</option>
+</select>
+</div>
+<div class="form-group">
+<label>Semester</label>
+<select class="form-control" id="semesterName" required="">
+<option value="">Select Semester</option>
+<option value="First Semester">First Semester</option>
+<option value="Second Semester">Second Semester</option>
+<option value="Third Semester">Third Semester</option>
+</select>
+</div>
+<div class="alert hidden" id="semesterMessage"></div>
+<button class="btn btn-primary" id="saveSemesterBtn" type="submit">
         Save Semester
       </button>
-
-      <button type="button" class="btn btn-outline" id="cancelSemesterBtn">
+<button class="btn btn-outline" id="cancelSemesterBtn" type="button">
         Cancel
       </button>
-
-    </form>
-  </div>
+</form>
 </div>
-
-
+</div>
 <script type="module">
 
 import { auth, db } from "../../js/firebase-config.js";
@@ -782,6 +733,5 @@ try {
 }
 
 </script>
-
 </body>
 </html>

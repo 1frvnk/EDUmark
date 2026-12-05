@@ -1,14 +1,15 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EduMark – Admin Dashboard</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../../css/style.css" />
-  <style>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>EduMark – Admin Dashboard</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="../../css/style.css" rel="stylesheet"/>
+<style>
     .recent-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -83,126 +84,113 @@
   </style>
 </head>
 <body>
-
 <div class="layout">
-
-  <!-- ── Sidebar ── -->
-  <aside class="sidebar" id="sidebar">
-    <div class="sidebar-logo">Edu<span>Mark</span></div>
-    <div class="sidebar-role">Admin Panel</div>
-    <nav>
-      <a href="dashboard.html"  class="nav-link active"><span class="nav-icon">🏠</span> Dashboard</a>
-      <a href="students.html"   class="nav-link"><span class="nav-icon">🎓</span> Students</a>
-      <a href="teachers.html"   class="nav-link"><span class="nav-icon">👩‍🏫</span> Teachers</a>
-      <a href="classes.html"    class="nav-link"><span class="nav-icon">📚</span> Classes</a>
-      <a href="reports.html"    class="nav-link"><span class="nav-icon">📊</span> Reports</a>
-    </nav>
-    <div class="sidebar-footer">
-      <button class="btn btn-ghost btn-full" id="logoutBtn" style="color:rgba(255,255,255,.6); justify-content:flex-start; gap:.6rem;">
+<!-- ── Sidebar ── -->
+<aside class="sidebar" id="sidebar">
+<div class="sidebar-logo">Edu<span>Mark</span></div>
+<div class="sidebar-role">Admin Panel</div>
+<nav class="admin-nav">
+<a class="nav-link active" href="dashboard.html"><span class="nav-icon">🏠</span> Dashboard</a>
+<details class="nav-group" ><summary>👥 People</summary><a class="nav-link " href="students.html"><span class="nav-icon">🎓</span> Students</a><a class="nav-link " href="student-records.html"><span class="nav-icon">🪪</span> Official Student Records</a><a class="nav-link " href="student-approvals.html"><span class="nav-icon">✅</span> Student Approvals</a><a class="nav-link " href="teachers.html"><span class="nav-icon">👩‍🏫</span> Teachers</a></details>
+<details class="nav-group" ><summary>🎓 Academic Setup</summary><a class="nav-link " href="programmes.html"><span class="nav-icon">🏫</span> Programmes</a><a class="nav-link " href="levels.html"><span class="nav-icon">📊</span> Levels</a><a class="nav-link " href="academic-years.html"><span class="nav-icon">📅</span> Academic Years & Semesters</a><a class="nav-link " href="courses.html"><span class="nav-icon">📖</span> Course Catalogue</a><a class="nav-link " href="course-offerings.html"><span class="nav-icon">📚</span> Course Offerings</a><a class="nav-link " href="course-assignments.html"><span class="nav-icon">🧑‍🏫</span> Lecturer Assignments</a></details>
+<a class="nav-link " href="reports.html"><span class="nav-icon">📈</span> Reports</a>
+</nav>
+<div class="sidebar-footer">
+<button class="btn btn-ghost btn-full" id="logoutBtn" style="color:rgba(255,255,255,.6); justify-content:flex-start; gap:.6rem;">
         🚪 Logout
       </button>
-    </div>
-  </aside>
-  <div class="overlay" id="overlay"></div>
-
-  <!-- ── Main ── -->
-  <div class="main">
-    <div class="topbar">
-      <div style="display:flex; align-items:center; gap:.8rem;">
-        <button class="hamburger" id="hamburger">☰</button>
-        <span class="topbar-title">Dashboard</span>
-      </div>
-      <span class="topbar-user" id="topbarUser">Loading…</span>
-    </div>
-
-    <div class="content">
-
-      <!-- Stat cards -->
-      <div class="stats-grid">
-        <div class="stat-card">
-          <div class="stat-icon">🎓</div>
-          <div class="stat-label">Total Students</div>
-          <div class="stat-value" id="statStudents">—</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-icon">👩‍🏫</div>
-          <div class="stat-label">Total Teachers</div>
-          <div class="stat-value" id="statTeachers">—</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-icon">📚</div>
-          <div class="stat-label">Active Classes</div>
-          <div class="stat-value" id="statClasses">—</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-icon">📋</div>
-          <div class="stat-label">Sessions Today</div>
-          <div class="stat-value" id="statSessions">—</div>
-        </div>
-      </div>
-
-      <!-- Quick actions + Recent activity -->
-      <div class="recent-grid">
-
-        <!-- Quick actions -->
-        <div class="card">
-          <h2>Quick Actions</h2>
-          <div class="quick-actions">
-            <a href="students.html" class="quick-btn">
-              <span class="icon">➕</span> Add Student
+</div>
+</aside>
+<div class="overlay" id="overlay"></div>
+<!-- ── Main ── -->
+<div class="main">
+<div class="topbar">
+<div style="display:flex; align-items:center; gap:.8rem;">
+<button class="hamburger" id="hamburger">☰</button>
+<span class="topbar-title">Dashboard</span>
+</div>
+<span class="topbar-user" id="topbarUser">Loading…</span>
+</div>
+<div class="content">
+<!-- Stat cards -->
+<div class="stats-grid">
+<div class="stat-card">
+<div class="stat-icon">🎓</div>
+<div class="stat-label">Total Students</div>
+<div class="stat-value" id="statStudents">—</div>
+</div>
+<div class="stat-card">
+<div class="stat-icon">👩‍🏫</div>
+<div class="stat-label">Total Teachers</div>
+<div class="stat-value" id="statTeachers">—</div>
+</div>
+<div class="stat-card">
+<div class="stat-icon">📚</div>
+<div class="stat-label">Active Classes</div>
+<div class="stat-value" id="statClasses">—</div>
+</div>
+<div class="stat-card">
+<div class="stat-icon">📋</div>
+<div class="stat-label">Sessions Today</div>
+<div class="stat-value" id="statSessions">—</div>
+</div>
+</div>
+<!-- Quick actions + Recent activity -->
+<div class="recent-grid">
+<!-- Quick actions -->
+<div class="card">
+<h2>Quick Actions</h2>
+<div class="quick-actions">
+<a class="quick-btn" href="students.html">
+<span class="icon">➕</span> Add Student
             </a>
-            <a href="teachers.html" class="quick-btn">
-              <span class="icon">➕</span> Add Teacher
+<a class="quick-btn" href="teachers.html">
+<span class="icon">➕</span> Add Teacher
             </a>
-            <a href="classes.html" class="quick-btn">
-              <span class="icon">📚</span> New Class
+<a class="quick-btn" href="classes.html">
+<span class="icon">📚</span> New Class
             </a>
-            <a href="reports.html" class="quick-btn">
-              <span class="icon">📥</span> Export Report
+<a class="quick-btn" href="reports.html">
+<span class="icon">📥</span> Export Report
             </a>
-          </div>
-        </div>
-
-        <!-- Recent sessions -->
-        <div class="card">
-          <div class="section-header">
-            <h2>Recent Sessions</h2>
-            <a href="reports.html" style="font-size:.83rem;">View all →</a>
-          </div>
-          <div class="activity-list" id="recentSessions">
-            <p class="text-grey" style="font-size:.88rem;">Loading…</p>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- Recent registrations -->
-      <div class="card mt-2">
-        <div class="section-header">
-          <h2>Recently Added Students</h2>
-          <a href="students.html" style="font-size:.83rem;">Manage →</a>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Enrolled Classes</th>
-                <th>Added</th>
-              </tr>
-            </thead>
-            <tbody id="recentStudentsBody">
-              <tr><td colspan="4" class="text-grey">Loading…</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-    </div><!-- /content -->
-  </div><!-- /main -->
+</div>
+</div>
+<!-- Recent sessions -->
+<div class="card">
+<div class="section-header">
+<h2>Recent Sessions</h2>
+<a href="reports.html" style="font-size:.83rem;">View all →</a>
+</div>
+<div class="activity-list" id="recentSessions">
+<p class="text-grey" style="font-size:.88rem;">Loading…</p>
+</div>
+</div>
+</div>
+<!-- Recent registrations -->
+<div class="card mt-2">
+<div class="section-header">
+<h2>Recently Added Students</h2>
+<a href="students.html" style="font-size:.83rem;">Manage →</a>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Email</th>
+<th>Enrolled Classes</th>
+<th>Added</th>
+</tr>
+</thead>
+<tbody id="recentStudentsBody">
+<tr><td class="text-grey" colspan="4">Loading…</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div><!-- /content -->
+</div><!-- /main -->
 </div><!-- /layout -->
-
 <script type="module">
   import { auth, db }   from "../../js/firebase-config.js";
   import { guardPage, attachLogout } from "../../js/auth.js";

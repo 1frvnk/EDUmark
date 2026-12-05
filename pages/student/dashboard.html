@@ -404,22 +404,10 @@
 
     try {
 
-      // Also check class documents that list the student in studentIds.
-      const enrolledQuery = query(
-        collection(db, "classes"),
-        where("studentIds", "array-contains", uid)
-      );
-
-      const enrolledSnapshot = await getDocs(enrolledQuery);
-
-      const enrolledIds = new Set(classIds);
-
-      enrolledSnapshot.forEach(classDoc => {
-        enrolledIds.add(classDoc.id);
-        classCache[classDoc.id] = classDoc.data();
-      });
-
-      const allClassIds = [...enrolledIds];
+      // Use the class IDs stored on the student's own profile. This avoids a
+      // collection-wide array-contains query that can be rejected by Firestore
+      // rules even when individual class documents are readable.
+      const allClassIds = [...new Set(classIds.filter(Boolean))];
 
       statClasses.textContent = allClassIds.length;
 

@@ -41,6 +41,21 @@
   #status { margin-top: 14px; font-size: 13px; text-align: center; min-height: 18px; }
   #status.error { color: var(--error); }
   #status.info { color: var(--muted); }
+  .register-prompt {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .register-prompt a {
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: none;
+    margin-left: 4px;
+  }
+  .register-prompt a:hover { text-decoration: underline; }
 </style>
 </head>
 <body>
@@ -59,7 +74,12 @@
     <button type="submit" id="loginBtn">Log in</button>
   </form>
 
-  <div id="status"></div>
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <div class="register-prompt">
+    Don't have an account?
+    <a href="/pages/student/register.html">Create account</a>
+  </div>
 </div>
 
 <script type="module">

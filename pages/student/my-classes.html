@@ -3,280 +3,269 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My Classes | EduMark</title>
+  <title>EduMark – My Classes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../../css/style.css">
+  <style>
+    .hamburger { display:none; background:none; border:0; font-size:1.4rem; cursor:pointer; color:var(--dark); }
+    @media (max-width:768px) { .hamburger { display:block; } }
+    .overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.4); z-index:99; }
+    .overlay.show { display:block; }
+    .status-pill { display:inline-flex; padding:.25rem .6rem; border-radius:999px; font-size:.78rem; font-weight:600; background:#e8f5e9; color:#1b5e20; }
+    .status-pill.pending { background:#fff4df; color:#8a5700; }
+    .empty-state { padding:1rem; color:var(--grey); text-align:center; }
+  </style>
 </head>
-
 <body>
-
 <div class="layout">
-
-  <aside class="sidebar">
-    <div class="sidebar-logo">EduMark</div>
-    <div class="sidebar-role">Student</div>
-
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">Edu<span>Mark</span></div>
+    <div class="sidebar-role">Student Panel</div>
     <nav>
-      <a href="dashboard.html" class="nav-link">Dashboard</a>
-      <a href="my-classes.html" class="nav-link active">My Classes</a>
-      <a href="attendance.html" class="nav-link">Attendance</a>
-      <a href="scan.html" class="nav-link">Scan QR</a>
+      <a href="dashboard.html" class="nav-link"><span class="nav-icon">🏠</span> Dashboard</a>
+      <a href="scan.html" class="nav-link"><span class="nav-icon">📷</span> Scan QR</a>
+      <a href="attendance.html" class="nav-link"><span class="nav-icon">📋</span> My Attendance</a>
+      <a href="my-classes.html" class="nav-link active" aria-current="page"><span class="nav-icon">📚</span> My Classes</a>
     </nav>
-
-    <button class="btn btn-danger" id="logoutBtn">Logout</button>
+    <div class="sidebar-footer">
+      <button class="btn btn-ghost btn-full" id="logoutBtn" style="color:rgba(255,255,255,.6);justify-content:flex-start;gap:.6rem;">🚪 Logout</button>
+    </div>
   </aside>
-
+  <div class="overlay" id="overlay"></div>
   <main class="main">
-
     <header class="topbar">
-      <h2>My Classes</h2>
-    </header>
-
-    <section class="content">
-
-      <div class="card">
-        <h3>Class Information</h3>
-        <div id="studentInfo">Loading student information...</div>
-        <div id="messageBox"></div>
+      <div style="display:flex;align-items:center;gap:.8rem;">
+        <button class="hamburger" id="hamburger" aria-label="Toggle navigation">☰</button>
+        <span class="topbar-title">My Classes</span>
       </div>
-
+      <span class="topbar-user" id="topbarUser"></span>
+    </header>
+    <section class="content">
       <div class="card">
-        <h3>My Enrolled Classes</h3>
-
+        <h3>Student Information</h3>
+        <div id="studentInfo">Loading student information...</div>
+        <div id="messageBox" aria-live="polite"></div>
+      </div>
+      <div class="card">
+        <h3>My Enrolled Courses</h3>
+        <p>Courses assigned to your programme and level for the active academic period.</p>
         <div class="table-wrap">
-          <table style="width:100%; border-collapse:collapse;">
-            <thead>
-              <tr>
-                <th>Class Name</th>
-                <th>Subject</th>
-                <th>Class ID</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-
-            <tbody id="classesTable">
-              <tr>
-                <td colspan="4">Loading classes...</td>
-              </tr>
-            </tbody>
+          <table style="width:100%;border-collapse:collapse;">
+            <thead><tr><th>Course</th><th>Academic Year</th><th>Semester</th><th>Lecturer</th><th>Classes</th><th>Status</th></tr></thead>
+            <tbody id="coursesTable"><tr><td colspan="6">Loading enrolled courses...</td></tr></tbody>
           </table>
         </div>
       </div>
-
+      <div class="card">
+        <h3>My Classes</h3>
+        <p>Classes linked to your enrolled courses and assigned lecturers.</p>
+        <div class="table-wrap">
+          <table style="width:100%;border-collapse:collapse;">
+            <thead><tr><th>Class</th><th>Course</th><th>Academic Year</th><th>Semester</th><th>Status</th></tr></thead>
+            <tbody id="classesTable"><tr><td colspan="5">Loading classes...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
     </section>
-
   </main>
-
 </div>
-
 <script type="module">
-
 import { auth, db } from "../../js/firebase-config.js";
-
-import {
-  guardPage,
-  attachLogout
-} from "../../js/auth.js";
-
-import {
-  onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-
-import {
-  collection,
-  query,
-  where,
-  getDocs,
-  getDoc,
-  doc
-} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { guardPage, attachLogout } from "../../js/auth.js";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getDoc, getDocs, doc, collection, query, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 guardPage("student");
-attachLogout();
+attachLogout("logoutBtn");
 
+const sidebar = document.getElementById("sidebar");
+const overlay = document.getElementById("overlay");
+document.getElementById("hamburger").addEventListener("click", () => {
+  sidebar.classList.toggle("open");
+  overlay.classList.toggle("show");
+});
+overlay.addEventListener("click", () => {
+  sidebar.classList.remove("open");
+  overlay.classList.remove("show");
+});
+
+const coursesTable = document.getElementById("coursesTable");
 const classesTable = document.getElementById("classesTable");
 const studentInfo = document.getElementById("studentInfo");
 const messageBox = document.getElementById("messageBox");
-
 let loading = false;
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
   })[char]);
 }
-
-function showMessage(message, type = "success") {
-  messageBox.innerHTML = `
-    <div class="alert">
-      ${escapeHTML(message)}
-    </div>
-  `;
-
-  messageBox.style.color =
-    type === "error" ? "#b91c1c" : "#15803d";
+function showMessage(message, type = "info") {
+  messageBox.innerHTML = `<div class="alert">${escapeHTML(message)}</div>`;
+  messageBox.style.color = type === "error" ? "#b91c1c" : "inherit";
+}
+function emptyRow(table, colspan, message) {
+  table.innerHTML = `<tr><td class="empty-state" colspan="${colspan}">${escapeHTML(message)}</td></tr>`;
 }
 
-async function loadClasses(user) {
+const documentCache = new Map();
+async function readNamedDocument(collectionName, id) {
+  if (!id) return null;
+  const key = `${collectionName}/${id}`;
+  if (documentCache.has(key)) return documentCache.get(key);
+  try {
+    const snapshot = await getDoc(doc(db, collectionName, id));
+    const result = snapshot.exists() ? { id: snapshot.id, ...snapshot.data() } : null;
+    documentCache.set(key, result);
+    return result;
+  } catch (error) {
+    console.warn(`Unable to resolve ${key}:`, error);
+    documentCache.set(key, null);
+    return null;
+  }
+}
+function displayName(record, fields, fallback = "—") {
+  if (!record) return fallback;
+  for (const field of fields) {
+    const value = record[field];
+    if (value !== undefined && value !== null && String(value).trim()) return String(value).trim();
+  }
+  return fallback;
+}
+async function resolveEnrollmentNames(item) {
+  const [course, year, semester] = await Promise.all([
+    readNamedDocument("courses", item.courseId),
+    readNamedDocument("academicYears", item.academicYearId),
+    readNamedDocument("semesters", item.semesterId)
+  ]);
+  const courseCode = item.courseCode || displayName(course, ["code", "courseCode"], "");
+  const courseName = item.courseName || displayName(course, ["title", "name", "courseName"], "");
+  return {
+    courseLabel: [courseCode, courseName].filter(Boolean).join(" – ") || "Course",
+    yearLabel: item.academicYearName || displayName(year, ["name", "title", "yearName", "academicYear"], "Academic year unavailable"),
+    semesterLabel: item.semesterName || displayName(semester, ["name", "title", "semesterName"], "Semester unavailable")
+  };
+}
 
+async function safeReadClass(classId) {
+  try {
+    const snapshot = await getDoc(doc(db, "classes", classId));
+    return snapshot.exists() ? { id: snapshot.id, ...snapshot.data() } : null;
+  } catch (error) {
+    console.warn(`Unable to read assigned class ${classId}:`, error);
+    return { id: classId, _readError: error.code || error.message };
+  }
+}
+
+async function loadMyClasses(user) {
   if (loading) return;
   loading = true;
-
-  classesTable.innerHTML = `
-    <tr><td colspan="4">Loading your classes...</td></tr>
-  `;
+  emptyRow(coursesTable, 6, "Loading enrolled courses...");
+  emptyRow(classesTable, 5, "Loading classes...");
 
   try {
+    const profileSnapshot = await getDoc(doc(db, "users", user.uid));
+    if (!profileSnapshot.exists()) throw new Error("Student profile not found.");
+    const student = profileSnapshot.data();
+    if (student.role !== "student") throw new Error("This page is only available to students.");
 
-    // GET STUDENT PROFILE
-    const studentRef = doc(db, "users", user.uid);
-    const studentSnapshot = await getDoc(studentRef);
-
-    if (!studentSnapshot.exists()) {
-      throw new Error("Student profile not found.");
-    }
-
-    const student = studentSnapshot.data();
-
-    if (student.role !== "student") {
-      throw new Error("This page is only available to students.");
-    }
-
+    document.getElementById("topbarUser").textContent = student.name || user.email || "Student";
+    const [programmeRecord, levelRecord] = await Promise.all([
+      readNamedDocument("programmes", student.programmeId),
+      readNamedDocument("levels", student.levelId)
+    ]);
     studentInfo.innerHTML = `
       <p><strong>Name:</strong> ${escapeHTML(student.name || "N/A")}</p>
       <p><strong>Student ID:</strong> ${escapeHTML(student.studentId || "N/A")}</p>
-      <p><strong>Programme:</strong> ${escapeHTML(student.programmeId || "N/A")}</p>
-      <p><strong>Level:</strong> ${escapeHTML(student.levelId || "N/A")}</p>
-    `;
+      <p><strong>Programme:</strong> ${escapeHTML(displayName(programmeRecord, ["name", "title", "programmeName", "code"], student.programmeName || "N/A"))}</p>
+      <p><strong>Level:</strong> ${escapeHTML(displayName(levelRecord, ["name", "title", "levelName", "code"], student.levelName || student.levelId || "N/A"))}</p>`;
 
-    // COLLECT CLASS IDS FROM STUDENT PROFILE
-    const classIds = new Set(
-      Array.isArray(student.classIds) ? student.classIds : []
-    );
+    // This query is scoped to the signed-in student's own enrolment documents.
+    const enrollmentSnapshot = await getDocs(query(
+      collection(db, "studentEnrollments"),
+      where("studentUid", "==", user.uid)
+    ));
+    const enrollments = enrollmentSnapshot.docs
+      .map(item => ({ id: item.id, ...item.data() }))
+      .filter(item => (item.status || "active") === "active");
 
-    // ALSO FIND CLASSES WHERE STUDENT UID IS IN studentIds
-    const enrolledQuery = query(
-      collection(db, "classes"),
-      where("studentIds", "array-contains", user.uid)
-    );
-
-    const enrolledSnapshot = await getDocs(enrolledQuery);
-
-    enrolledSnapshot.forEach(classDoc => {
-      classIds.add(classDoc.id);
-    });
-
-    if (classIds.size === 0) {
-
-      classesTable.innerHTML = `
-        <tr>
-          <td colspan="4">
-            You have not been assigned to any classes yet.
-          </td>
-        </tr>
-      `;
-
-      return;
+    if (!enrollments.length) {
+      emptyRow(coursesTable, 6, "No courses have been assigned yet. Ask your administrator to check Course Offerings and Lecturer Assignments, then sync your enrolment.");
+    } else {
+      const resolvedEnrollments = await Promise.all(enrollments.map(async item => ({
+        item,
+        names: await resolveEnrollmentNames(item)
+      })));
+      coursesTable.innerHTML = resolvedEnrollments.map(({ item, names }) => {
+        const lecturerCount = Array.isArray(item.teacherIds) ? item.teacherIds.length : 0;
+        const assigned = item.assignmentStatus === "assigned" || lecturerCount > 0;
+        return `<tr>
+          <td><strong>${escapeHTML(names.courseLabel)}</strong></td>
+          <td>${escapeHTML(names.yearLabel)}</td>
+          <td>${escapeHTML(names.semesterLabel)}</td>
+          <td>${assigned ? `${lecturerCount} assigned` : '<span class="status-pill pending">Not assigned</span>'}</td>
+          <td>${Array.isArray(item.classIds) ? item.classIds.length : 0}</td>
+          <td><span class="status-pill ${assigned ? "" : "pending"}">${assigned ? "Enrolled" : "Course enrolled"}</span></td>
+        </tr>`;
+      }).join("");
     }
 
-    // FETCH ALL CLASSES
-    const classResults = await Promise.all(
-      [...classIds].map(async classId => {
-
-        const classSnapshot = await getDoc(
-          doc(db, "classes", classId)
-        );
-
-        if (!classSnapshot.exists()) {
-          return null;
-        }
-
-        return {
-          id: classSnapshot.id,
-          ...classSnapshot.data()
-        };
-
-      })
-    );
-
-    const validClasses = classResults.filter(Boolean);
-
-    if (!validClasses.length) {
-
-      classesTable.innerHTML = `
-        <tr>
-          <td colspan="4">
-            No valid class records were found.
-          </td>
-        </tr>
-      `;
-
-      return;
+    const classIds = new Set(Array.isArray(student.classIds) ? student.classIds : []);
+    enrollments.forEach(item => (Array.isArray(item.classIds) ? item.classIds : []).forEach(id => classIds.add(id)));
+    if (!classIds.size) {
+      emptyRow(classesTable, 5, "No lecturer-led classes are linked yet. Your courses can still appear above while lecturer assignments are pending.");
+    } else {
+      const classResults = (await Promise.all([...classIds].map(safeReadClass))).filter(Boolean);
+      const validClasses = classResults.filter(item => !item._readError);
+      if (!validClasses.length) {
+        emptyRow(classesTable, 5, "Class records could not be loaded. Ask the administrator to check your class assignments and Firestore permissions.");
+      } else {
+        const enrollmentByClassId = new Map();
+        enrollments.forEach(enrollment => (enrollment.classIds || []).forEach(classId => {
+          enrollmentByClassId.set(classId, enrollment);
+        }));
+        const classRows = await Promise.all(validClasses.map(async item => {
+          const linkedEnrollment = enrollmentByClassId.get(item.id) || {};
+          const [course, year, semester] = await Promise.all([
+            readNamedDocument("courses", item.courseId || linkedEnrollment.courseId),
+            readNamedDocument("academicYears", item.academicYearId || linkedEnrollment.academicYearId),
+            readNamedDocument("semesters", item.semesterId || linkedEnrollment.semesterId)
+          ]);
+          const courseCode = item.courseCode || linkedEnrollment.courseCode || displayName(course, ["code", "courseCode"], "");
+          const courseName = displayName(course, ["title", "name", "courseName"], "");
+          return `<tr>
+            <td><strong>${escapeHTML(item.className || item.name || item.title || "Class")}</strong></td>
+            <td>${escapeHTML([courseCode, courseName].filter(Boolean).join(" – ") || item.subject || "—")}</td>
+            <td>${escapeHTML(item.academicYearName || displayName(year, ["name", "title", "yearName", "academicYear"], "—"))}</td>
+            <td>${escapeHTML(item.semesterName || displayName(semester, ["name", "title", "semesterName"], "—"))}</td>
+            <td><span class="status-pill">${escapeHTML(item.status || "active")}</span></td>
+          </tr>`;
+        }));
+        classesTable.innerHTML = classRows.join("");
+      }
+      if (classResults.some(item => item._readError)) {
+        showMessage("Some class records could not be opened. The administrator may need to sync your enrolment again or correct class permissions.", "error");
+      }
     }
 
-    renderClasses(validClasses);
-
+    if (enrollments.length && enrollments.every(item => !(item.teacherIds || []).length)) {
+      showMessage("Your courses are enrolled, but no lecturer has been assigned to the matching course offerings yet.");
+    }
   } catch (error) {
-
-    console.error("Classes load error:", error);
-
-    classesTable.innerHTML = `
-      <tr>
-        <td colspan="4">
-          Unable to load your classes.
-        </td>
-      </tr>
-    `;
-
-    showMessage(error.message, "error");
-
+    console.error("My Classes load error:", error);
+    emptyRow(coursesTable, 6, "Unable to load enrolled courses.");
+    emptyRow(classesTable, 5, "Unable to load classes.");
+    showMessage(error.message || "Unable to load your enrolment.", "error");
   } finally {
     loading = false;
   }
-
 }
 
-function renderClasses(classes) {
-
-  classesTable.innerHTML = classes.map(item => {
-
-    const className =
-      item.name ||
-      item.className ||
-      item.title ||
-      "Unnamed Class";
-
-    const subject =
-      item.subject ||
-      item.description ||
-      "N/A";
-
-    return `
-      <tr>
-        <td>${escapeHTML(className)}</td>
-        <td>${escapeHTML(subject)}</td>
-        <td>${escapeHTML(item.id)}</td>
-        <td><span class="badge">Enrolled</span></td>
-      </tr>
-    `;
-
-  }).join("");
-
-}
-
-// WAIT FOR FIREBASE AUTHENTICATION
 onAuthStateChanged(auth, user => {
-
-  if (!user) return;
-
-  loadClasses(user);
-
+  if (user) loadMyClasses(user);
 });
-
 </script>
-
 </body>
 </html>

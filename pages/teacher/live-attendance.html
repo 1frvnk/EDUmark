@@ -548,27 +548,10 @@
 
       const record = records[i];
 
-      let studentName = "Unknown Student";
-      let studentId = "Not available";
-
-      try {
-        if (record.studentId) {
-          const studentSnap = await getDoc(
-            doc(db, "users", record.studentId)
-          );
-
-          if (studentSnap.exists()) {
-            const student = studentSnap.data();
-
-            studentName =
-              student.name || student.email || studentName;
-
-            studentId = student.studentId || studentId;
-          }
-        }
-      } catch (error) {
-        console.warn("Student information error:", error);
-      }
+      // Identity is copied into the immutable attendance record at check-in.
+      // This avoids granting lecturers read access to private student account documents.
+      const studentName = record.studentName || "Unknown Student";
+      const studentId = record.studentNumber || "Not available";
 
       const timestamp = record.checkedInAt;
 

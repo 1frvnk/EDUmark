@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduMark – My Classes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/style.css" />
+  <style>
+    .hamburger{display:none;background:none;border:0;font-size:1.4rem;cursor:pointer;color:var(--dark)}
+    .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:99}
+    .overlay.show{display:block}
+    @media(max-width:768px){.hamburger{display:block}}
+    .page-intro{margin-bottom:1.2rem;color:var(--grey);font-size:.9rem}
+  </style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">Edu<span>Mark</span></div>
+    <div class="sidebar-role">Teacher Panel</div>
+    <nav>
+      <a href="dashboard.html" class="nav-link"><span class="nav-icon">🏠</span> Dashboard</a>
+      <a href="generate-qr.html" class="nav-link"><span class="nav-icon">🔳</span> Generate QR</a>
+      <a href="live-attendance.html" class="nav-link"><span class="nav-icon">📡</span> Live Attendance</a>
+      <a href="my-classes.html" class="nav-link active"><span class="nav-icon">📚</span> My Classes</a>
+    </nav>
+    <div class="sidebar-footer"><button class="btn btn-ghost btn-full" id="logoutBtn" style="color:rgba(255,255,255,.7);justify-content:flex-start;gap:.6rem">🚪 Logout</button></div>
+  </aside>
+  <div class="overlay" id="overlay"></div>
+  <main class="main">
+    <header class="topbar"><div style="display:flex;align-items:center;gap:.8rem"><button class="hamburger" id="hamburger" aria-label="Open navigation">☰</button><span class="topbar-title">My Classes</span></div><span class="topbar-user" id="topbarUser">Loading…</span></header>
+    <section class="content">
+      <p class="page-intro">Classes assigned to your teacher account.</p>
+      <div class="stats-grid"><div class="stat-card"><div class="stat-icon">📚</div><div class="stat-label">Assigned Classes</div><div class="stat-value" id="classCount">—</div></div><div class="stat-card"><div class="stat-icon">🎓</div><div class="stat-label">Enrolled Students</div><div class="stat-value" id="studentCount">—</div></div></div>
+      <div class="card mt-2"><div class="section-header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem"><h2>Class List</h2></div><div class="table-wrap"><table><thead><tr><th>Class</th><th>Students Enrolled</th><th>Class ID</th></tr></thead><tbody id="classesBody"><tr><td colspan="3" class="text-grey">Loading classes…</td></tr></tbody></table></div></div>
+    </section>
+  </main>
+</div>
+<script type="module">
+  import { auth, db } from "../../js/firebase-config.js";
+  import { guardPage, attachLogout } from "../../js/auth.js";
+  import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { collection, getDocs, query, where, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  guardPage("teacher");
+  attachLogout();
+  const sidebar=document.getElementById("sidebar"), overlay=document.getElementById("overlay");
+  document.getElementById("hamburger").addEventListener("click",()=>{sidebar.classList.toggle("open");overlay.classList.toggle("show")});
+  overlay.addEventListener("click",()=>{sidebar.classList.remove("open");overlay.classList.remove("show")});
+  const body=document.getElementById("classesBody");
+  onAuthStateChanged(auth,async user=>{
+    if(!user)return;
+    try{
+      const [profileSnap,classesSnap]=await Promise.all([
+        getDoc(doc(db,"users",user.uid)),
+        getDocs(query(collection(db,"classes"),where("teacherId","==",user.uid)))
+      ]);
+      document.getElementById("topbarUser").textContent=profileSnap.exists()?(profileSnap.data().name||user.email):user.email;
+      document.getElementById("classCount").textContent=classesSnap.size;
+      let totalStudents=0;
+      if(classesSnap.empty){body.innerHTML='<tr><td colspan="3" class="text-grey">No classes have been assigned to you yet.</td></tr>';}
+      else{
+        body.replaceChildren();
+        classesSnap.forEach(classDoc=>{
+          const data=classDoc.data(), count=Array.isArray(data.studentIds)?data.studentIds.length:0; totalStudents+=count;
+          const row=document.createElement("tr");
+          [data.className||"Unnamed class",`${count} student${count===1?"":"s"}`,classDoc.id].forEach(value=>{const cell=document.createElement("td");cell.textContent=value;row.appendChild(cell)});
+          body.appendChild(row);
+        });
+      }
+      document.getElementById("studentCount").textContent=totalStudents;
+    }catch(error){console.error("Unable to load teacher classes:",error);body.innerHTML='<tr><td colspan="3" class="text-grey">Could not load classes. Please refresh or try again.</td></tr>';document.getElementById("classCount").textContent="—";document.getElementById("studentCount").textContent="—";}
+  });
+</script>
+</body>
+</html>
