@@ -694,6 +694,8 @@
       await setDoc(doc(db, "attendance", attendanceId), {
 
         studentId: currentUid,
+        studentName: String(studentData?.name || "Student"),
+        studentNumber: String(studentData?.studentId || ""),
         sessionId,
         classId,
         checkedInAt: serverTimestamp()

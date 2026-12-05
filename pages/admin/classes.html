@@ -1,14 +1,15 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EduMark – Classes</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../../css/style.css" />
-  <style>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>EduMark – Classes</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="../../css/style.css" rel="stylesheet"/>
+<style>
     .page-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:1.2rem; }
     .hamburger   { display:none; background:none; border:none; font-size:1.4rem; cursor:pointer; color:var(--dark); }
     @media (max-width:768px) { .hamburger { display:block; } }
@@ -29,120 +30,112 @@
 </head>
 <body>
 <div class="layout">
-  <aside class="sidebar" id="sidebar">
-    <div class="sidebar-logo">Edu<span>Mark</span></div>
-    <div class="sidebar-role">Admin Panel</div>
-    <nav>
-      <a href="dashboard.html" class="nav-link"><span class="nav-icon">🏠</span> Dashboard</a>
-      <a href="students.html"  class="nav-link"><span class="nav-icon">🎓</span> Students</a>
-      <a href="teachers.html"  class="nav-link"><span class="nav-icon">👩‍🏫</span> Teachers</a>
-      <a href="classes.html"   class="nav-link active"><span class="nav-icon">📚</span> Classes</a>
-      <a href="reports.html"   class="nav-link"><span class="nav-icon">📊</span> Reports</a>
-    </nav>
-    <div class="sidebar-footer">
-      <button class="btn btn-ghost btn-full" id="logoutBtn" style="color:rgba(255,255,255,.6);justify-content:flex-start;gap:.6rem;">
+<aside class="sidebar" id="sidebar">
+<div class="sidebar-logo">Edu<span>Mark</span></div>
+<div class="sidebar-role">Admin Panel</div>
+<nav class="admin-nav">
+<a class="nav-link " href="dashboard.html"><span class="nav-icon">🏠</span> Dashboard</a>
+<details class="nav-group" ><summary>👥 People</summary><a class="nav-link " href="students.html"><span class="nav-icon">🎓</span> Students</a><a class="nav-link " href="student-records.html"><span class="nav-icon">🪪</span> Official Student Records</a><a class="nav-link " href="student-approvals.html"><span class="nav-icon">✅</span> Student Approvals</a><a class="nav-link " href="teachers.html"><span class="nav-icon">👩‍🏫</span> Teachers</a></details>
+<details class="nav-group" ><summary>🎓 Academic Setup</summary><a class="nav-link " href="programmes.html"><span class="nav-icon">🏫</span> Programmes</a><a class="nav-link " href="levels.html"><span class="nav-icon">📊</span> Levels</a><a class="nav-link " href="academic-years.html"><span class="nav-icon">📅</span> Academic Years & Semesters</a><a class="nav-link " href="courses.html"><span class="nav-icon">📖</span> Course Catalogue</a><a class="nav-link " href="course-offerings.html"><span class="nav-icon">📚</span> Course Offerings</a><a class="nav-link " href="course-assignments.html"><span class="nav-icon">🧑‍🏫</span> Lecturer Assignments</a></details>
+<a class="nav-link " href="reports.html"><span class="nav-icon">📈</span> Reports</a>
+</nav>
+<div class="sidebar-footer">
+<button class="btn btn-ghost btn-full" id="logoutBtn" style="color:rgba(255,255,255,.6);justify-content:flex-start;gap:.6rem;">
         🚪 Logout
       </button>
-    </div>
-  </aside>
-  <div class="overlay" id="overlay"></div>
-
-  <div class="main">
-    <div class="topbar">
-      <div style="display:flex;align-items:center;gap:.8rem;">
-        <button class="hamburger" id="hamburger">☰</button>
-        <span class="topbar-title">Manage Classes</span>
-      </div>
-      <span class="topbar-user" id="topbarUser"></span>
-    </div>
-
-    <div class="content">
-      <div class="page-header">
-        <div>
-          <h1 style="font-size:1.3rem;">Classes</h1>
-          <p class="text-grey" style="font-size:.88rem;" id="classCount">Loading…</p>
-        </div>
-        <button class="btn btn-primary" id="addClassBtn">➕ New Class</button>
-      </div>
-
-      <div id="pageAlert" class="alert hidden"></div>
-
-      <div class="card" style="padding:0;overflow:hidden;">
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Class Name</th>
-                <th>Course Code</th>
-                <th>Teacher</th>
-                <th>Students</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="classesBody">
-              <tr><td colspan="5" class="text-grey">Loading…</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </div>
 </div>
-
+</aside>
+<div class="overlay" id="overlay"></div>
+<div class="main">
+<div class="topbar">
+<div style="display:flex;align-items:center;gap:.8rem;">
+<button class="hamburger" id="hamburger">☰</button>
+<span class="topbar-title">Manage Classes</span>
+</div>
+<span class="topbar-user" id="topbarUser"></span>
+</div>
+<div class="content">
+<div class="page-header">
+<div>
+<h1 style="font-size:1.3rem;">Classes</h1>
+<p class="text-grey" id="classCount" style="font-size:.88rem;">Loading…</p>
+</div>
+<button class="btn btn-primary" id="addClassBtn">➕ New Class</button>
+</div>
+<div class="alert hidden" id="pageAlert"></div>
+<div class="card" style="padding:0;overflow:hidden;">
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Class Name</th>
+<th>Course Code</th>
+<th>Teacher</th>
+<th>Students</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody id="classesBody">
+<tr><td class="text-grey" colspan="5">Loading…</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
 <!-- Add / Edit Class Modal -->
 <div class="modal-overlay hidden" id="classModal">
-  <div class="modal" style="max-width:520px;">
-    <div class="modal-header">
-      <h2 id="modalTitle">New Class</h2>
-      <button class="modal-close" id="modalClose">✕</button>
-    </div>
-    <div id="modalAlert" class="alert hidden"></div>
-    <div style="display:flex;flex-direction:column;gap:1rem;">
-      <div class="form-group">
-        <label>Class Name</label>
-        <input type="text" id="f_className"  class="form-control" placeholder="e.g. BSc IT Year 2 – Group A" />
-      </div>
-      <div class="form-group">
-        <label>Course Code</label>
-        <input type="text" id="f_courseCode" class="form-control" placeholder="e.g. CIIT 152" />
-      </div>
-      <div class="form-group">
-        <label>Assign Teacher</label>
-        <select id="f_teacher" class="form-control">
-          <option value="">— Select a teacher —</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>Enroll Students</label>
-        <div class="multi-select-wrap" id="studentCheckboxes">
-          <p style="color:var(--grey);font-size:.85rem;padding:.3rem;">Loading students…</p>
-        </div>
-      </div>
-      <div style="display:flex;gap:.6rem;justify-content:flex-end;margin-top:.5rem;">
-        <button class="btn btn-ghost"   id="cancelBtn">Cancel</button>
-        <button class="btn btn-primary" id="saveBtn">Save Class</button>
-      </div>
-    </div>
-  </div>
+<div class="modal" style="max-width:520px;">
+<div class="modal-header">
+<h2 id="modalTitle">New Class</h2>
+<button class="modal-close" id="modalClose">✕</button>
 </div>
-
+<div class="alert hidden" id="modalAlert"></div>
+<div style="display:flex;flex-direction:column;gap:1rem;">
+<div class="form-group">
+<label>Class Name</label>
+<input class="form-control" id="f_className" placeholder="e.g. BSc IT Year 2 – Group A" type="text"/>
+</div>
+<div class="form-group">
+<label>Course Code</label>
+<input class="form-control" id="f_courseCode" placeholder="e.g. CIIT 152" type="text"/>
+</div>
+<div class="form-group">
+<label>Assign Teacher</label>
+<select class="form-control" id="f_teacher">
+<option value="">— Select a teacher —</option>
+</select>
+</div>
+<div class="form-group">
+<label>Enroll Students</label>
+<div class="multi-select-wrap" id="studentCheckboxes">
+<p style="color:var(--grey);font-size:.85rem;padding:.3rem;">Loading students…</p>
+</div>
+</div>
+<div style="display:flex;gap:.6rem;justify-content:flex-end;margin-top:.5rem;">
+<button class="btn btn-ghost" id="cancelBtn">Cancel</button>
+<button class="btn btn-primary" id="saveBtn">Save Class</button>
+</div>
+</div>
+</div>
+</div>
 <!-- Delete Modal -->
 <div class="modal-overlay hidden" id="deleteModal">
-  <div class="modal" style="max-width:380px;">
-    <div class="modal-header">
-      <h2>Delete Class</h2>
-      <button class="modal-close" id="deleteClose">✕</button>
-    </div>
-    <p style="margin-bottom:1.2rem;color:var(--grey);">
+<div class="modal" style="max-width:380px;">
+<div class="modal-header">
+<h2>Delete Class</h2>
+<button class="modal-close" id="deleteClose">✕</button>
+</div>
+<p style="margin-bottom:1.2rem;color:var(--grey);">
       Delete <strong id="deleteClassName"></strong>? Past sessions and attendance records will be preserved.
     </p>
-    <div style="display:flex;gap:.6rem;justify-content:flex-end;">
-      <button class="btn btn-ghost"  id="deleteCancelBtn">Cancel</button>
-      <button class="btn btn-danger" id="confirmDeleteBtn">Delete</button>
-    </div>
-  </div>
+<div style="display:flex;gap:.6rem;justify-content:flex-end;">
+<button class="btn btn-ghost" id="deleteCancelBtn">Cancel</button>
+<button class="btn btn-danger" id="confirmDeleteBtn">Delete</button>
 </div>
-
+</div>
+</div>
 <script type="module">
   import { auth, db } from "../../js/firebase-config.js";
   import { guardPage, attachLogout } from "../../js/auth.js";

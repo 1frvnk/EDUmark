@@ -1,21 +1,19 @@
 ```html
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EduMark – Reports</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../../css/style.css" />
-
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-
-  <style>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>EduMark – Reports</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="../../css/style.css" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
     .hamburger {
       display: none;
       background: none;
@@ -150,128 +148,98 @@
     }
   </style>
 </head>
-
 <body>
 <div class="layout">
-
-  <aside class="sidebar" id="sidebar">
-    <div class="sidebar-logo">Edu<span>Mark</span></div>
-    <div class="sidebar-role">Admin Panel</div>
-
-    <nav>
-      <a href="dashboard.html" class="nav-link"><span class="nav-icon">🏠</span> Dashboard</a>
-      <a href="students.html" class="nav-link"><span class="nav-icon">🎓</span> Students</a>
-      <a href="teachers.html" class="nav-link"><span class="nav-icon">👩‍🏫</span> Teachers</a>
-      <a href="classes.html" class="nav-link"><span class="nav-icon">📚</span> Classes</a>
-      <a href="reports.html" class="nav-link active"><span class="nav-icon">📊</span> Reports</a>
-    </nav>
-
-    <div class="sidebar-footer">
-      <button class="btn btn-ghost btn-full" id="logoutBtn"
-        style="color:rgba(255,255,255,.6);justify-content:flex-start;gap:.6rem;">
+<aside class="sidebar" id="sidebar">
+<div class="sidebar-logo">Edu<span>Mark</span></div>
+<div class="sidebar-role">Admin Panel</div>
+<nav class="admin-nav">
+<a class="nav-link " href="dashboard.html"><span class="nav-icon">🏠</span> Dashboard</a>
+<details class="nav-group" ><summary>👥 People</summary><a class="nav-link " href="students.html"><span class="nav-icon">🎓</span> Students</a><a class="nav-link " href="student-records.html"><span class="nav-icon">🪪</span> Official Student Records</a><a class="nav-link " href="student-approvals.html"><span class="nav-icon">✅</span> Student Approvals</a><a class="nav-link " href="teachers.html"><span class="nav-icon">👩‍🏫</span> Teachers</a></details>
+<details class="nav-group" ><summary>🎓 Academic Setup</summary><a class="nav-link " href="programmes.html"><span class="nav-icon">🏫</span> Programmes</a><a class="nav-link " href="levels.html"><span class="nav-icon">📊</span> Levels</a><a class="nav-link " href="academic-years.html"><span class="nav-icon">📅</span> Academic Years & Semesters</a><a class="nav-link " href="courses.html"><span class="nav-icon">📖</span> Course Catalogue</a><a class="nav-link " href="course-offerings.html"><span class="nav-icon">📚</span> Course Offerings</a><a class="nav-link " href="course-assignments.html"><span class="nav-icon">🧑‍🏫</span> Lecturer Assignments</a></details>
+<a class="nav-link active" href="reports.html"><span class="nav-icon">📈</span> Reports</a>
+</nav>
+<div class="sidebar-footer">
+<button class="btn btn-ghost btn-full" id="logoutBtn" style="color:rgba(255,255,255,.6);justify-content:flex-start;gap:.6rem;">
         🚪 Logout
       </button>
-    </div>
-  </aside>
-
-  <div class="overlay" id="overlay"></div>
-
-  <div class="main">
-
-    <div class="topbar">
-      <div style="display:flex;align-items:center;gap:.8rem;">
-        <button class="hamburger" id="hamburger">☰</button>
-        <span class="topbar-title">Attendance Reports</span>
-      </div>
-      <span class="topbar-user" id="topbarUser"></span>
-    </div>
-
-    <div class="content">
-
-      <div class="card mb-2">
-        <h2 style="margin-bottom:.8rem;font-size:1rem;">Filter Report</h2>
-
-        <div class="filter-bar">
-
-          <div class="form-group">
-            <label>Class</label>
-            <select id="filterClass" class="form-control">
-              <option value="">All Classes</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label>Date From</label>
-            <input type="date" id="filterFrom" class="form-control" />
-          </div>
-
-          <div class="form-group">
-            <label>Date To</label>
-            <input type="date" id="filterTo" class="form-control" />
-          </div>
-
-          <div class="form-group" style="justify-content:flex-end;">
-            <label>&nbsp;</label>
-            <button class="btn btn-primary" id="runReportBtn">
+</div>
+</aside>
+<div class="overlay" id="overlay"></div>
+<div class="main">
+<div class="topbar">
+<div style="display:flex;align-items:center;gap:.8rem;">
+<button class="hamburger" id="hamburger">☰</button>
+<span class="topbar-title">Attendance Reports</span>
+</div>
+<span class="topbar-user" id="topbarUser"></span>
+</div>
+<div class="content">
+<div class="card mb-2">
+<h2 style="margin-bottom:.8rem;font-size:1rem;">Filter Report</h2>
+<div class="filter-bar">
+<div class="form-group">
+<label>Class</label>
+<select class="form-control" id="filterClass">
+<option value="">All Classes</option>
+</select>
+</div>
+<div class="form-group">
+<label>Date From</label>
+<input class="form-control" id="filterFrom" type="date"/>
+</div>
+<div class="form-group">
+<label>Date To</label>
+<input class="form-control" id="filterTo" type="date"/>
+</div>
+<div class="form-group" style="justify-content:flex-end;">
+<label> </label>
+<button class="btn btn-primary" id="runReportBtn">
               Run Report
             </button>
-          </div>
-
-        </div>
-
-        <p class="report-note">
+</div>
+</div>
+<p class="report-note">
           Reports include all students enrolled in the selected classes,
           including students who have never checked in.
         </p>
-      </div>
-
-      <div id="pageAlert" class="alert hidden"></div>
-
-      <div class="summary-row hidden" id="summaryRow">
-
-        <div class="summary-card">
-          <div class="s-value" id="sTotalSessions">—</div>
-          <div class="s-label">Sessions</div>
-        </div>
-
-        <div class="summary-card">
-          <div class="s-value" id="sTotalStudents">—</div>
-          <div class="s-label">Enrolled Students</div>
-        </div>
-
-        <div class="summary-card">
-          <div class="s-value" id="sTotalPresent">—</div>
-          <div class="s-label">Present Records</div>
-        </div>
-
-        <div class="summary-card">
-          <div class="s-value" id="sTotalAbsent">—</div>
-          <div class="s-label">Absent Records</div>
-        </div>
-
-        <div class="summary-card">
-          <div class="s-value text-accent" id="sAvgRate">—</div>
-          <div class="s-label">Overall Attendance</div>
-        </div>
-
-      </div>
-
-      <div class="export-bar hidden" id="exportBar">
-        <button class="btn btn-outline" id="exportExcelBtn">📥 Export Excel</button>
-        <button class="btn btn-primary" id="exportPdfBtn">📄 Export PDF</button>
-      </div>
-
-      <div class="card" style="padding:0;overflow:hidden;" id="resultsCard">
-        <div class="empty-state">
-          <div class="icon">📊</div>
-          <p>Select filters and click <strong>Run Report</strong> to load attendance data.</p>
-        </div>
-      </div>
-
-    </div>
-  </div>
 </div>
-
+<div class="alert hidden" id="pageAlert"></div>
+<div class="summary-row hidden" id="summaryRow">
+<div class="summary-card">
+<div class="s-value" id="sTotalSessions">—</div>
+<div class="s-label">Sessions</div>
+</div>
+<div class="summary-card">
+<div class="s-value" id="sTotalStudents">—</div>
+<div class="s-label">Enrolled Students</div>
+</div>
+<div class="summary-card">
+<div class="s-value" id="sTotalPresent">—</div>
+<div class="s-label">Present Records</div>
+</div>
+<div class="summary-card">
+<div class="s-value" id="sTotalAbsent">—</div>
+<div class="s-label">Absent Records</div>
+</div>
+<div class="summary-card">
+<div class="s-value text-accent" id="sAvgRate">—</div>
+<div class="s-label">Overall Attendance</div>
+</div>
+</div>
+<div class="export-bar hidden" id="exportBar">
+<button class="btn btn-outline" id="exportExcelBtn">📥 Export Excel</button>
+<button class="btn btn-primary" id="exportPdfBtn">📄 Export PDF</button>
+</div>
+<div class="card" id="resultsCard" style="padding:0;overflow:hidden;">
+<div class="empty-state">
+<div class="icon">📊</div>
+<p>Select filters and click <strong>Run Report</strong> to load attendance data.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
 <script type="module">
 
   import { auth, db } from "../../js/firebase-config.js";
@@ -1123,7 +1091,6 @@
   initializePage();
 
 </script>
-
 </body>
 </html>
 ```

@@ -1,180 +1,103 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>EduMark | Course Catalogue</title>
-  <link rel="stylesheet" href="../../css/style.css">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>EduMark | Course Catalogue</title>
+<link href="../../css/style.css" rel="stylesheet"/>
 </head>
-
 <body>
-
 <div class="layout">
-
-  <aside class="sidebar">
-    <div class="sidebar-logo">EduMark</div>
-    <div class="sidebar-role">Administrator</div>
-
-    <nav>
-      <a href="dashboard.html" class="nav-link">Dashboard</a>
-      <a href="students.html" class="nav-link">Students</a>
-      <a href="teachers.html" class="nav-link">Teachers</a>
-      <a href="programmes.html" class="nav-link">Programmes</a>
-      <a href="levels.html" class="nav-link">Levels</a>
-      <a href="academic-years.html" class="nav-link">Academic Years</a>
-      <a href="courses.html" class="nav-link active">Course Catalogue</a>
-      <a href="classes.html" class="nav-link">Legacy Classes</a>
-      <a href="reports.html" class="nav-link">Reports</a>
-    </nav>
-
-    <button class="btn btn-outline" id="logoutBtn">Logout</button>
-  </aside>
-
-  <main class="main">
-
-    <header class="topbar">
-      <h2>Course Catalogue</h2>
-      <span id="adminName">Administrator</span>
-    </header>
-
-    <section class="content">
-
-      <div class="card">
-        <h3>Course Management</h3>
-        <p>Create and manage the institution's central course catalogue.</p>
-
-        <button class="btn btn-primary" id="addCourseBtn">
+<aside class="sidebar">
+<div class="sidebar-logo">EduMark</div>
+<div class="sidebar-role">Administrator</div>
+<nav class="admin-nav">
+<a class="nav-link " href="dashboard.html"><span class="nav-icon">🏠</span> Dashboard</a>
+<details class="nav-group" ><summary>👥 People</summary><a class="nav-link " href="students.html"><span class="nav-icon">🎓</span> Students</a><a class="nav-link " href="student-records.html"><span class="nav-icon">🪪</span> Official Student Records</a><a class="nav-link " href="student-approvals.html"><span class="nav-icon">✅</span> Student Approvals</a><a class="nav-link " href="teachers.html"><span class="nav-icon">👩‍🏫</span> Teachers</a></details>
+<details class="nav-group" open><summary>🎓 Academic Setup</summary><a class="nav-link " href="programmes.html"><span class="nav-icon">🏫</span> Programmes</a><a class="nav-link " href="levels.html"><span class="nav-icon">📊</span> Levels</a><a class="nav-link " href="academic-years.html"><span class="nav-icon">📅</span> Academic Years & Semesters</a><a class="nav-link active" href="courses.html"><span class="nav-icon">📖</span> Course Catalogue</a><a class="nav-link " href="course-offerings.html"><span class="nav-icon">📚</span> Course Offerings</a><a class="nav-link " href="course-assignments.html"><span class="nav-icon">🧑‍🏫</span> Lecturer Assignments</a></details>
+<a class="nav-link " href="reports.html"><span class="nav-icon">📈</span> Reports</a>
+</nav>
+<button class="btn btn-outline" id="logoutBtn">Logout</button>
+</aside>
+<main class="main">
+<header class="topbar">
+<h2>Course Catalogue</h2>
+<span id="adminName">Administrator</span>
+</header>
+<section class="content">
+<div class="card">
+<h3>Course Management</h3>
+<p>Create and manage the institution's central course catalogue.</p>
+<button class="btn btn-primary" id="addCourseBtn">
           + Add New Course
         </button>
-      </div>
-
-      <div class="card">
-
-        <div style="display:flex; gap:15px; flex-wrap:wrap; margin-bottom:20px;">
-
-          <input
-            type="text"
-            id="searchInput"
-            class="form-control"
-            placeholder="Search course code or title..."
-            style="max-width:300px;"
-          >
-
-          <select id="statusFilter" class="form-control" style="max-width:200px;">
-            <option value="">All Statuses</option>
-            <option value="active">Active</option>
-            <option value="inactive">Inactive</option>
-          </select>
-
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Course Code</th>
-                <th>Course Title</th>
-                <th>Credit Hours</th>
-                <th>Status</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-
-            <tbody id="coursesTable">
-              <tr>
-                <td colspan="5">Loading courses...</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-      </div>
-
-    </section>
-
-  </main>
-
 </div>
-
-
+<div class="card">
+<div style="display:flex; gap:15px; flex-wrap:wrap; margin-bottom:20px;">
+<input class="form-control" id="searchInput" placeholder="Search course code or title..." style="max-width:300px;" type="text"/>
+<select class="form-control" id="statusFilter" style="max-width:200px;">
+<option value="">All Statuses</option>
+<option value="active">Active</option>
+<option value="inactive">Inactive</option>
+</select>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Course Code</th>
+<th>Course Title</th>
+<th>Credit Hours</th>
+<th>Status</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody id="coursesTable">
+<tr>
+<td colspan="5">Loading courses...</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+</main>
+</div>
 <!-- COURSE MODAL -->
-
 <div class="modal-overlay hidden" id="courseModal">
-
-  <div class="modal">
-
-    <div class="modal-header">
-      <h3 id="modalTitle">Add New Course</h3>
-      <button class="modal-close" id="closeModal">&times;</button>
-    </div>
-
-    <form id="courseForm">
-
-      <div class="form-group">
-        <label>Course Code</label>
-        <input
-          type="text"
-          id="courseCode"
-          class="form-control"
-          placeholder="Example: CIT 101"
-          maxlength="20"
-          required
-        >
-      </div>
-
-      <div class="form-group">
-        <label>Course Title</label>
-        <input
-          type="text"
-          id="courseTitle"
-          class="form-control"
-          placeholder="Example: Introduction to Computing"
-          maxlength="120"
-          required
-        >
-      </div>
-
-      <div class="form-group">
-        <label>Credit Hours</label>
-        <input
-          type="number"
-          id="creditHours"
-          class="form-control"
-          min="1"
-          max="12"
-          step="1"
-          required
-        >
-      </div>
-
-      <div class="form-group">
-        <label>Course Description</label>
-        <textarea
-          id="courseDescription"
-          class="form-control"
-          rows="4"
-          placeholder="Enter a short course description..."
-          maxlength="1000"
-        ></textarea>
-      </div>
-
-      <div id="formMessage" class="alert hidden"></div>
-
-      <button type="submit" class="btn btn-primary" id="saveBtn">
+<div class="modal">
+<div class="modal-header">
+<h3 id="modalTitle">Add New Course</h3>
+<button class="modal-close" id="closeModal">×</button>
+</div>
+<form id="courseForm">
+<div class="form-group">
+<label>Course Code</label>
+<input class="form-control" id="courseCode" maxlength="20" placeholder="Example: CIT 101" required="" type="text"/>
+</div>
+<div class="form-group">
+<label>Course Title</label>
+<input class="form-control" id="courseTitle" maxlength="120" placeholder="Example: Introduction to Computing" required="" type="text"/>
+</div>
+<div class="form-group">
+<label>Credit Hours</label>
+<input class="form-control" id="creditHours" max="12" min="1" required="" step="1" type="number"/>
+</div>
+<div class="form-group">
+<label>Course Description</label>
+<textarea class="form-control" id="courseDescription" maxlength="1000" placeholder="Enter a short course description..." rows="4"></textarea>
+</div>
+<div class="alert hidden" id="formMessage"></div>
+<button class="btn btn-primary" id="saveBtn" type="submit">
         Save Course
       </button>
-
-      <button type="button" class="btn btn-outline" id="cancelBtn">
+<button class="btn btn-outline" id="cancelBtn" type="button">
         Cancel
       </button>
-
-    </form>
-
-  </div>
-
+</form>
 </div>
-
-
+</div>
 <script type="module">
 
 import { auth, db } from "../../js/firebase-config.js";
@@ -576,6 +499,5 @@ document.getElementById("statusFilter")
 await loadCourses();
 
 </script>
-
 </body>
 </html>

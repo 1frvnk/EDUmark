@@ -2,80 +2,102 @@
 
 ## Folder Structure
 
-```
+```text
 edumark/
-├── index.html                  ← Login page (entry point)
-├── firestore.rules             ← Firestore security rules
-├── README.md
-│
+├── index.html
+├── firebase.json
+├── firestore.rules
 ├── css/
-│   └── style.css               ← Global styles & design tokens
-│
+│   └── style.css
 ├── js/
-│   ├── firebase-config.js      ← Firebase init (ADD YOUR KEYS HERE)
-│   └── auth.js                 ← Login, logout, route guard
-│
+│   ├── firebase-config.js
+│   └── auth.js
 └── pages/
     ├── admin/
-    │   ├── dashboard.html      ← Admin home
-    │   ├── students.html       ← Manage students
-    │   ├── teachers.html       ← Manage teachers
-    │   ├── classes.html        ← Manage classes
-    │   └── reports.html        ← View & export reports
-    │
+    │   ├── dashboard.html
+    │   ├── students.html
+    │   ├── student-records.html
+    │   ├── student-approvals.html
+    │   ├── teachers.html
+    │   ├── programmes.html
+    │   ├── levels.html
+    │   ├── academic-years.html
+    │   ├── courses.html
+    │   ├── course-offerings.html
+    │   ├── course-assignments.html
+    │   ├── classes.html
+    │   └── reports.html
     ├── teacher/
-    │   ├── dashboard.html      ← Teacher home
-    │   ├── generate-qr.html    ← Generate QR for a session
-    │   ├── live-view.html      ← Real-time attendance list
-    │   └── reports.html        ← Teacher's class reports
-    │
+    │   ├── dashboard.html
+    │   ├── generate-qr.html
+    │   ├── live-attendance.html
+    │   └── my-classes.html
     └── student/
-        ├── dashboard.html      ← Student home + attendance %
-        └── scan.html           ← QR code scanner page
+        ├── dashboard.html
+        ├── register.html
+        ├── scan.html
+        ├── attendance.html
+        └── my-classes.html
 ```
+
+All dashboard navigation uses page-relative links within each role folder. The teacher dashboard, sidebar, and class-management page share the same teacher navigation destinations; the admin pages share one consistent navigation list.
 
 ---
 
-## Setup Instructions
+## Setup and deployment
 
-### Step 1 – Create a Firebase project
-1. Go to [https://console.firebase.google.com](https://console.firebase.google.com)
-2. Click **Add project** → name it `edumark`
-3. Disable Google Analytics (not needed) → **Create project**
+This source package is already configured for the existing Firebase project `edumark-b164b` in `.firebaserc` and `js/firebase-config.js`. Do not run `firebase init` unless you intentionally want to replace the existing Hosting/Firestore configuration.
 
-### Step 2 – Enable Authentication
-1. In Firebase Console → **Authentication** → **Get started**
-2. Enable **Email/Password** provider → Save
+### 1. Requirements
+- Node.js (for Firebase CLI tooling)
+- Firebase CLI: `npm install -g firebase-tools`
+- Access to the Firebase project `edumark-b164b`
 
-### Step 3 – Create Firestore database
-1. **Firestore Database** → **Create database**
-2. Choose **Production mode** → Select a location close to Ghana (e.g. `europe-west1`) → Done
+### 2. Confirm Firebase configuration
+Check that `js/firebase-config.js` points to `edumark-b164b` and `.firebaserc` has:
 
-### Step 4 – Add your Firebase config
-1. Firebase Console → ⚙️ Project Settings → **Your apps** → Web app (`</>`)
-2. Register app (name it `edumark-web`)
-3. Copy the `firebaseConfig` object
-4. Paste it into `js/firebase-config.js` replacing the placeholder values
+```json
+{
+  "projects": {
+    "default": "edumark-b164b"
+  }
+}
+```
 
-### Step 5 – Deploy Firestore rules
+### 3. Sign in and select the project
+
 ```bash
-npm install -g firebase-tools
 firebase login
-firebase init    # choose Firestore + Hosting
-firebase deploy --only firestore:rules
+firebase use edumark-b164b
+firebase projects:list
 ```
 
-### Step 6 – Create the first Admin user
-1. Firebase Console → Authentication → **Add user**
-2. Enter admin email + password
-3. Firestore → **users** collection → **Add document**
-   - Document ID = the UID shown in Authentication
-   - Fields: `name` (string), `email` (string), `role` = `"admin"`
+Before deployment, confirm that `edumark-b164b` is the intended project.
 
-### Step 7 – Deploy the app
+### 4. Deploy rules and hosting
+
 ```bash
-firebase deploy --only hosting
+firebase deploy --only firestore,hosting
 ```
+
+To deploy only the rules first:
+
+```bash
+firebase deploy --only firestore
+```
+
+### 5. First administrator
+
+The app expects an existing Firestore document at `users/{AUTH_UID}` with at least:
+- `name` (string)
+- `email` (string)
+- `role` (string: `admin`)
+
+Create the Firebase Authentication user in the Firebase Console, copy its UID, and create the matching Firestore profile. Never expose admin creation privileges in public registration.
+
+### 6. Configure academic data
+
+Create programmes and levels with `institutionId: "default"`. Every level must include the parent `programmeId`. Then configure active academic years, semesters, courses, course offerings and active lecturer assignments before testing automatic enrolment.
 
 ---
 
@@ -91,3 +113,13 @@ firebase deploy --only hosting
 | Export PDF | jsPDF (CDN) |
 | Export Excel | SheetJS / xlsx (CDN) |
 | Hosting | Firebase Hosting |
+
+## Automatic student course enrolment
+
+During registration, students select their programme and level. These selections are saved with the registration application for administrator review. The administrator verifies the details against the official `studentRecords` entry; the official record remains authoritative for the student profile and automatic enrolment. Administrators can correct programme or level details from **Official Student Records**.
+
+When an administrator approves a student account, `js/student-enrollment.js` synchronises the student's active course offerings using the student's programme and level, active academic year, and active semester. Active lecturer assignments are connected to the student through generated class records, preserving the existing QR-session and attendance workflow. Enrolment records are stored in `studentEnrollments`. If an official programme or level is corrected, the linked approved account is updated and its enrolments are synchronised again.
+
+For automatic enrolment to populate a course, the administrator must have created an active course offering for the student's programme and level, activated its academic year and semester, and assigned the lecturer(s). Sessions are created by lecturers from their assigned classes; students become eligible for those sessions through their generated class membership.
+
+The Firestore rules allow students to submit a registration application only for their own authenticated UID, expose only programme and level catalogue reads on the registration screen, and restrict official student records and enrolment management to administrators. Students can read their own enrolment records. Deploy the updated `firestore.rules` to the Firebase project before testing registration or attendance.

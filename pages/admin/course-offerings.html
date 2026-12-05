@@ -1,174 +1,122 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>EduMark | Course Offerings</title>
-  <link rel="stylesheet" href="../../css/style.css">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>EduMark | Course Offerings</title>
+<link href="../../css/style.css" rel="stylesheet"/>
 </head>
-
 <body>
-
 <div class="layout">
-
-  <aside class="sidebar">
-    <div class="sidebar-logo">EduMark</div>
-    <div class="sidebar-role">Administrator</div>
-
-    <nav>
-      <a href="dashboard.html" class="nav-link">Dashboard</a>
-      <a href="students.html" class="nav-link">Students</a>
-      <a href="teachers.html" class="nav-link">Teachers</a>
-      <a href="programmes.html" class="nav-link">Programmes</a>
-      <a href="levels.html" class="nav-link">Levels</a>
-      <a href="academic-years.html" class="nav-link">Academic Years</a>
-      <a href="courses.html" class="nav-link">Course Catalogue</a>
-      <a href="course-offerings.html" class="nav-link active">Course Offerings</a>
-      <a href="classes.html" class="nav-link">Legacy Classes</a>
-      <a href="reports.html" class="nav-link">Reports</a>
-    </nav>
-
-    <button class="btn btn-outline" id="logoutBtn">Logout</button>
-  </aside>
-
-  <main class="main">
-
-    <header class="topbar">
-      <h2>Course Offerings</h2>
-      <span id="adminName">Administrator</span>
-    </header>
-
-    <section class="content">
-
-      <div class="card">
-        <h3>Manage Course Offerings</h3>
-        <p>
+<aside class="sidebar">
+<div class="sidebar-logo">EduMark</div>
+<div class="sidebar-role">Administrator</div>
+<nav class="admin-nav">
+<a class="nav-link " href="dashboard.html"><span class="nav-icon">🏠</span> Dashboard</a>
+<details class="nav-group" ><summary>👥 People</summary><a class="nav-link " href="students.html"><span class="nav-icon">🎓</span> Students</a><a class="nav-link " href="student-records.html"><span class="nav-icon">🪪</span> Official Student Records</a><a class="nav-link " href="student-approvals.html"><span class="nav-icon">✅</span> Student Approvals</a><a class="nav-link " href="teachers.html"><span class="nav-icon">👩‍🏫</span> Teachers</a></details>
+<details class="nav-group" open><summary>🎓 Academic Setup</summary><a class="nav-link " href="programmes.html"><span class="nav-icon">🏫</span> Programmes</a><a class="nav-link " href="levels.html"><span class="nav-icon">📊</span> Levels</a><a class="nav-link " href="academic-years.html"><span class="nav-icon">📅</span> Academic Years & Semesters</a><a class="nav-link " href="courses.html"><span class="nav-icon">📖</span> Course Catalogue</a><a class="nav-link active" href="course-offerings.html"><span class="nav-icon">📚</span> Course Offerings</a><a class="nav-link " href="course-assignments.html"><span class="nav-icon">🧑‍🏫</span> Lecturer Assignments</a></details>
+<a class="nav-link " href="reports.html"><span class="nav-icon">📈</span> Reports</a>
+</nav>
+<button class="btn btn-outline" id="logoutBtn">Logout</button>
+</aside>
+<main class="main">
+<header class="topbar">
+<h2>Course Offerings</h2>
+<span id="adminName">Administrator</span>
+</header>
+<section class="content">
+<div class="card">
+<h3>Manage Course Offerings</h3>
+<p>
           Assign catalogue courses to programmes, levels and academic semesters.
         </p>
-
-        <button class="btn btn-primary" id="addOfferingBtn">
+<button class="btn btn-primary" id="addOfferingBtn">
           + Create Course Offering
         </button>
-      </div>
-
-      <div class="card">
-
-        <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:20px;">
-
-          <input
-            type="text"
-            id="searchInput"
-            class="form-control"
-            placeholder="Search course..."
-            style="max-width:250px;"
-          >
-
-          <select id="programmeFilter" class="form-control" style="max-width:220px;">
-            <option value="">All Programmes</option>
-          </select>
-
-          <select id="yearFilter" class="form-control" style="max-width:200px;">
-            <option value="">All Academic Years</option>
-          </select>
-
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Course</th>
-                <th>Programme</th>
-                <th>Level</th>
-                <th>Academic Year</th>
-                <th>Semester</th>
-                <th>Status</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-
-            <tbody id="offeringsTable">
-              <tr>
-                <td colspan="7">Loading course offerings...</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-      </div>
-
-    </section>
-
-  </main>
-
 </div>
-
-
+<div class="card">
+<div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:20px;">
+<input class="form-control" id="searchInput" placeholder="Search course..." style="max-width:250px;" type="text"/>
+<select class="form-control" id="programmeFilter" style="max-width:220px;">
+<option value="">All Programmes</option>
+</select>
+<select class="form-control" id="yearFilter" style="max-width:200px;">
+<option value="">All Academic Years</option>
+</select>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Course</th>
+<th>Programme</th>
+<th>Level</th>
+<th>Academic Year</th>
+<th>Semester</th>
+<th>Status</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody id="offeringsTable">
+<tr>
+<td colspan="7">Loading course offerings...</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+</main>
+</div>
 <!-- COURSE OFFERING MODAL -->
-
 <div class="modal-overlay hidden" id="offeringModal">
-
-  <div class="modal">
-
-    <div class="modal-header">
-      <h3 id="modalTitle">Create Course Offering</h3>
-      <button class="modal-close" id="closeModal">&times;</button>
-    </div>
-
-    <form id="offeringForm">
-
-      <div class="form-group">
-        <label>Course</label>
-        <select id="courseId" class="form-control" required>
-          <option value="">Select Course</option>
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label>Programme</label>
-        <select id="programmeId" class="form-control" required>
-          <option value="">Select Programme</option>
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label>Level</label>
-        <select id="levelId" class="form-control" required disabled>
-          <option value="">Select Programme First</option>
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label>Academic Year</label>
-        <select id="academicYearId" class="form-control" required>
-          <option value="">Select Academic Year</option>
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label>Semester</label>
-        <select id="semesterId" class="form-control" required disabled>
-          <option value="">Select Academic Year First</option>
-        </select>
-      </div>
-
-      <div id="formMessage" class="alert hidden"></div>
-
-      <button type="submit" class="btn btn-primary" id="saveBtn">
+<div class="modal">
+<div class="modal-header">
+<h3 id="modalTitle">Create Course Offering</h3>
+<button class="modal-close" id="closeModal">×</button>
+</div>
+<form id="offeringForm">
+<div class="form-group">
+<label>Course</label>
+<select class="form-control" id="courseId" required="">
+<option value="">Select Course</option>
+</select>
+</div>
+<div class="form-group">
+<label>Programme</label>
+<select class="form-control" id="programmeId" required="">
+<option value="">Select Programme</option>
+</select>
+</div>
+<div class="form-group">
+<label>Level</label>
+<select class="form-control" disabled="" id="levelId" required="">
+<option value="">Select Programme First</option>
+</select>
+</div>
+<div class="form-group">
+<label>Academic Year</label>
+<select class="form-control" id="academicYearId" required="">
+<option value="">Select Academic Year</option>
+</select>
+</div>
+<div class="form-group">
+<label>Semester</label>
+<select class="form-control" disabled="" id="semesterId" required="">
+<option value="">Select Academic Year First</option>
+</select>
+</div>
+<div class="alert hidden" id="formMessage"></div>
+<button class="btn btn-primary" id="saveBtn" type="submit">
         Save Offering
       </button>
-
-      <button type="button" class="btn btn-outline" id="cancelBtn">
+<button class="btn btn-outline" id="cancelBtn" type="button">
         Cancel
       </button>
-
-    </form>
-
-  </div>
-
+</form>
 </div>
-
-
+</div>
 <script type="module">
 
 import { auth, db } from "../../js/firebase-config.js";
@@ -723,6 +671,5 @@ try {
 }
 
 </script>
-
 </body>
 </html>

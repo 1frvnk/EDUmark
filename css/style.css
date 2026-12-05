@@ -351,3 +351,12 @@ tbody tr:hover { background: var(--bg); }
   .topbar { padding: .8rem 1rem; }
   .content { padding: 1rem; }
 }
+
+/* Compact admin navigation */
+.admin-nav { display:flex; flex-direction:column; gap:.15rem; }
+.admin-nav .nav-group { color:rgba(255,255,255,.75); }
+.admin-nav .nav-group summary { list-style:none; cursor:pointer; padding:.75rem 1.2rem; font-size:.88rem; font-weight:600; }
+.admin-nav .nav-group summary::-webkit-details-marker { display:none; }
+.admin-nav .nav-group summary::after { content:"▸"; float:right; opacity:.65; }
+.admin-nav .nav-group[open] summary::after { content:"▾"; }
+.admin-nav .nav-group .nav-link { padding-left:2.35rem; font-size:.84rem; }
